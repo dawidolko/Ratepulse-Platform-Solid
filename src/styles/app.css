@@ -2143,3 +2143,13 @@ html {
 .sidebar--empty {
   min-height: 50px;
 }
+
+.data-table--sources tbody tr {
+  height: 4.6rem;
+}
+
+@media (max-width: 860px) {
+  .data-table--sources tbody tr {
+    height: 9.2rem;
+  }
+}

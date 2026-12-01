@@ -90,7 +90,7 @@ export function DataPage() {
 
       <h2>{t('data.sourcesTitle')}</h2>
       <div class="table-scroll" tabindex="0" role="region" aria-label={t('data.sourcesTitle')}>
-        <table class="data-table">
+        <table class="data-table data-table--sources">
           <caption class="visually-hidden">{t('data.sourcesCaption')}</caption>
           <thead>
             <tr>
