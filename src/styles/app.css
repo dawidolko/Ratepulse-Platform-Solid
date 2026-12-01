@@ -2153,3 +2153,7 @@ html {
     height: 9.2rem;
   }
 }
+
+.weekly--empty {
+  height: 45px;
+}

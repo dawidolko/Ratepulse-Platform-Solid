@@ -273,7 +273,12 @@ export function TodayPage() {
           </Show>
         </section>
 
-        <Show when={base() === NBP_BASE && weekly()}>
+        <Show
+          when={base() === NBP_BASE && weekly()}
+          fallback={
+            base() === NBP_BASE ? <div class="weekly weekly--empty" aria-hidden="true" /> : null
+          }
+        >
           {(table) => (
             <section class="weekly" aria-labelledby="weekly-title">
               <details class="table-disclosure">
