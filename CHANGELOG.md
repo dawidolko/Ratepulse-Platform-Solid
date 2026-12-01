@@ -11,7 +11,6 @@
 - A strict Content-Security-Policy and referrer policy; photos credited on the data page and in `public/credits.json`.
 - Tests: layout suite (no overflow at six widths, drawer, pagination, redirects, crawl, hreflang) next to the unit, theme, interaction and axe suites.
 
-
 ## 0.9.0 (2026-12-01)
 
 First public version, at ratepulse.dawidolko.pl, in Polish and English.

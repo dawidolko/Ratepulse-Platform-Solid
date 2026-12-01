@@ -11,3 +11,7 @@ Exchange rates and gold with their history: the trend, how today compares with t
 - Every screen shows its data source and the time of the last update.
 - Respect each source's terms in `.docs/data-sources.md`; headlines and links only where a source is editorial.
 - Commits: Conventional Commits, no AI trailers.
+
+## Work list
+
+Start with `.docs/TODO.md`.
