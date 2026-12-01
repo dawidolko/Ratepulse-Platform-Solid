@@ -272,5 +272,6 @@
   "meta.dataset.name": "{name} ({code}) to PLN, NBP table A",
   "meta.dataset.description": "Daily NBP mid rates of the {name} ({code}) in złoty since {first}.",
   "noscript.text": "Ratepulse needs JavaScript for its charts and calculators. The latest saved rates are below.",
-  "noscript.rates": "NBP mid rates of {date}"
+  "noscript.rates": "NBP mid rates of {date}",
+  "source.archive": "From the saved history, updated every working day."
 }

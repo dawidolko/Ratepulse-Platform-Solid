@@ -279,6 +279,7 @@ export function TripPage() {
             date={prices()?.now.date ?? ''}
             live={false}
             checkedAt={null}
+            archive
             derived={
               home() === NBP_BASE ? t('trip.midNote') : t('source.crossNote', { base: home() })
             }

@@ -370,6 +370,7 @@ export function HistoryPage() {
           date={visible()[0]?.data.at(-1)?.date ?? ''}
           live={false}
           checkedAt={null}
+          archive
           derived={base() === NBP_BASE ? undefined : t('source.crossNote', { base: base() })}
         />
       </section>

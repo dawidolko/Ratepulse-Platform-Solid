@@ -272,5 +272,6 @@
   "meta.dataset.name": "{name} ({code}) do PLN, tabela A NBP",
   "meta.dataset.description": "Dzienne kursy średnie NBP: {name} ({code}) w złotych od {first}.",
   "noscript.text": "Wykresy i kalkulatory Ratepulse wymagają JavaScriptu. Poniżej najnowsze zapisane kursy.",
-  "noscript.rates": "Kursy średnie NBP z {date}"
+  "noscript.rates": "Kursy średnie NBP z {date}",
+  "source.archive": "Z zapisanej historii, aktualizowanej w każdy dzień roboczy."
 }

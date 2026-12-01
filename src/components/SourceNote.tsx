@@ -1,7 +1,8 @@
 /**
  * The source line every screen carries: who published the numbers, which
  * table or date they come from, and whether they were confirmed live from
- * the source in this visit or come from the last saved snapshot.
+ * the source in this visit or come from the last saved snapshot. Pages that
+ * read the long history files (always from the snapshot) say so plainly.
  */
 
 import { Show } from 'solid-js';
@@ -15,6 +16,7 @@ export interface SourceNoteProps {
   live: boolean;
   checkedAt: Date | null;
   derived?: string;
+  archive?: boolean;
 }
 
 export function SourceNote(props: SourceNoteProps) {
@@ -27,7 +29,10 @@ export function SourceNote(props: SourceNoteProps) {
         {', '}
         {t('source.date', { date: formatDate(lang, props.date) })}
         {'. '}
-        <Show when={props.live && props.checkedAt} fallback={<>{t('source.snapshot')}</>}>
+        <Show
+          when={props.live && props.checkedAt}
+          fallback={<>{t(props.archive ? 'source.archive' : 'source.snapshot')}</>}
+        >
           {(checked) => <>{t('source.live', { time: formatTime(lang, checked()) })}</>}
         </Show>
         <Show when={props.derived}>{(derived) => <> {derived()}</>}</Show>
