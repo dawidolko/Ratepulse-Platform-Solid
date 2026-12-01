@@ -1,3 +1,5 @@
+import { LEGACY_PATHS } from '../../src/routes.ts';
+import { visiblePages } from '../../src/lib/pages.ts';
 /**
  * Tests for the shared site modules: the route table in both languages and
  * the translation files, which must carry the same keys and placeholders.
@@ -39,7 +41,7 @@ describe('routes', () => {
   });
 
   it('resolves currency pages and maps them across languages', () => {
-    expect(resolveRoute('/waluta/eur/')).toEqual({ lang: 'pl', page: 'currency', code: 'EUR' });
+    expect(resolveRoute('/currency/eur/')).toEqual({ lang: 'pl', page: 'currency', code: 'EUR' });
     expect(resolveRoute('/en/currency/usd')).toEqual({ lang: 'en', page: 'currency', code: 'USD' });
     expect(pathFor({ lang: 'pl', page: 'currency', code: 'EUR' }, 'en')).toBe(
       currencyPath('en', 'EUR'),
@@ -50,5 +52,19 @@ describe('routes', () => {
   it('sends unknown addresses to the not-found page', () => {
     expect(resolveRoute('/nope/').page).toBe('notFound');
     expect(resolveRoute('/en/nope/')).toEqual({ lang: 'en', page: 'notFound' });
+  });
+});
+
+describe('legacy paths and pagination', () => {
+  it('maps every old Polish path to an English page', () => {
+    for (const target of Object.values(LEGACY_PATHS)) {
+      expect(resolveRoute(target).page).not.toBe('notFound');
+      expect(target).toMatch(/^\/[a-z-]+\/$/);
+    }
+  });
+
+  it('shows the first, last and neighbouring pages with gaps', () => {
+    expect(visiblePages(1, 3)).toEqual([1, 2, 3]);
+    expect(visiblePages(10, 20)).toEqual([1, null, 9, 10, 11, null, 20]);
   });
 });

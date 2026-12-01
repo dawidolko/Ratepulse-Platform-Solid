@@ -17,21 +17,21 @@ import { BASE, newContext } from './helpers.mjs';
 const PAGES = [
   '/',
   '/en/',
-  '/historia/',
+  '/history/',
   '/en/history/?base=USD&c=EUR,PLN,GBP&range=5y',
-  '/zloto/',
+  '/gold/',
   '/en/gold/',
-  '/podroz/',
+  '/trip/',
   '/en/trip/',
-  '/obserwowane/',
-  '/waluta/eur/',
-  '/waluta/huf/',
+  '/watch/',
+  '/currency/eur/',
+  '/currency/huf/',
   '/en/currency/usd/',
   '/en/currency/clp/',
-  '/o-danych/',
+  '/data/',
   '/en/data/',
-  '/wsparcie/',
-  '/dostepnosc/',
+  '/support/',
+  '/accessibility/',
   '/en/accessibility/',
   '/404.html',
 ];
@@ -72,7 +72,7 @@ for (const theme of ['light', 'dark']) {
 }
 
 const phone = await newContext(browser, { viewport: { width: 360, height: 780 } });
-for (const path of ['/', '/historia/', '/podroz/']) {
+for (const path of ['/', '/history/', '/trip/']) {
   await audit(phone, path, '360px');
 }
 await phone.close();

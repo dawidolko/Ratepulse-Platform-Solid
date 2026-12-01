@@ -54,7 +54,7 @@ check(
 );
 await page.getByLabel('Twoja waluta').selectOption('PLN');
 
-await page.goto(`${BASE}/historia/?base=PLN&c=EUR&range=1y`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/history/?base=PLN&c=EUR&range=1y`, { waitUntil: 'networkidle' });
 await page.waitForSelector('.chart canvas', { timeout: 10000 });
 check(true, 'the history chart draws', failures);
 await page.getByLabel('Dodaj walutę').selectOption('USD');
@@ -72,7 +72,7 @@ await page.waitForFunction(() => location.search.includes('range=max'));
 const start = await page.locator('table.data-table tbody td').first().innerText();
 check(start.includes('2002'), 'the full range starts at the first NBP fixing in 2002', failures);
 
-await page.goto(`${BASE}/podroz/`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/trip/`, { waitUntil: 'networkidle' });
 await page.getByLabel('Twoja waluta').selectOption('PLN');
 await page.getByLabel('Budżet w PLN').fill('5000');
 await page.waitForSelector('.trip__big');
@@ -90,7 +90,7 @@ check(
   failures,
 );
 
-await page.goto(`${BASE}/obserwowane/`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/watch/`, { waitUntil: 'networkidle' });
 await page.getByLabel('Obserwowana waluta').selectOption('EUR');
 await page.getByRole('radio', { name: 'na poziomie lub poniżej', exact: true }).check();
 await page.getByLabel(/^Poziom/).fill('100');
@@ -111,7 +111,7 @@ check(
   'the crossed currency is highlighted',
   failures,
 );
-await page.goto(`${BASE}/obserwowane/`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/watch/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: 'Usuń obserwację EUR/PLN' }).click();
 check(
   (await page.evaluate(() => localStorage.getItem('ratepulse-watches'))) === '[]',
@@ -119,7 +119,7 @@ check(
   failures,
 );
 
-await page.goto(`${BASE}/waluta/eur/`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/currency/eur/`, { waitUntil: 'networkidle' });
 check(
   (await page.locator('#buy-title').count()) === 1,
   'the euro page shows the NBP buy and sell rates',
@@ -130,7 +130,7 @@ check(
   'the euro page answers whether today is a good day to buy',
   failures,
 );
-await page.goto(`${BASE}/waluta/xyz/`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/currency/xyz/`, { waitUntil: 'networkidle' });
 check(
   (await page.locator('h1').innerText()).includes('nie istnieje'),
   'an unknown currency shows the not-found page',
@@ -148,9 +148,9 @@ check(
 const mobile = await newContext(browser, { viewport: { width: 360, height: 760 } });
 const phone = await mobile.newPage();
 await phone.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-const menu = phone.getByRole('button', { name: 'Menu' });
+const menu = phone.locator('#menu-button');
 check(
-  (await phone.locator('#site-nav').isVisible()) === false,
+  (await phone.locator('#site-drawer').isVisible()) === false,
   'the menu is closed on a phone',
   failures,
 );
@@ -160,14 +160,18 @@ check(
   'the menu button reports it is open',
   failures,
 );
-check(await phone.locator('#site-nav').isVisible(), 'the menu opens', failures);
+check(await phone.locator('#site-drawer').isVisible(), 'the menu opens', failures);
 await phone.keyboard.press('Escape');
-check((await phone.locator('#site-nav').isVisible()) === false, 'Escape closes the menu', failures);
+check(
+  (await phone.locator('#site-drawer').isVisible()) === false,
+  'Escape closes the menu',
+  failures,
+);
 const overflow = await phone.evaluate(
   () => document.documentElement.scrollWidth - window.innerWidth,
 );
 check(overflow <= 0, 'no horizontal scrolling at 360 px', failures);
-for (const path of ['/', '/historia/?base=PLN&c=EUR,USD&range=1y']) {
+for (const path of ['/', '/history/?base=PLN&c=EUR,USD&range=1y']) {
   await phone.setViewportSize({ width: 320, height: 640 });
   await phone.goto(BASE + path, { waitUntil: 'networkidle' });
   const spill = await phone.evaluate(

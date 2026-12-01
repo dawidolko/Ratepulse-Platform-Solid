@@ -3,6 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.nbp.pl https://api.frankfurter.dev; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!--app-head-->
     <meta name="theme-color" content="#0d1719" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#eef3ef" media="(prefers-color-scheme: light)" />
@@ -10,20 +15,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <script>
-      (function () {
-        var theme = null;
-        try {
-          theme = localStorage.getItem('ratepulse-theme');
-        } catch (error) {
-          theme = null;
-        }
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <script src="/a11y/a11y-panel.js" data-accent="#0a6b3a" defer></script>
     <script type="module" src="/src/main.tsx"></script>
   </head>

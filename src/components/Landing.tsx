@@ -1,0 +1,499 @@
+/**
+ * The home page above and below the rate board: the hero with live tiles,
+ * the biggest movers, the gold band, how Ratepulse works, the data source
+ * status, who it is for, the questions people ask, the support card and the
+ * closing call to action. Every number comes from the saved snapshot or the
+ * live NBP and ECB answer; nothing here is typed in by hand.
+ */
+
+import { For, Show, createMemo } from 'solid-js';
+import type { JSX } from 'solid-js';
+import { lang, t } from '../app-state.ts';
+import { PATRONITE_URL, SPONSORS_URL } from '../config.ts';
+import type { Loaded, Meta } from '../lib/data.ts';
+import type { HistoryFile, WideSnapshot } from '../lib/board.ts';
+import { fileToSeries } from '../lib/board.ts';
+import { currencyName } from '../lib/currencies.ts';
+import { formatDate, formatMoney, formatRate, formatTime } from '../lib/format.ts';
+import type { Observation } from '../lib/stats.ts';
+import { latestChange, observations, shiftDate, sliceSince, windowContext } from '../lib/stats.ts';
+import { PATHS, currencyPath } from '../routes.ts';
+import { Change, direction } from './Change.tsx';
+import { CountUp } from './CountUp.tsx';
+import { ArrowIcon, BellIcon, HeartIcon } from './Icons.tsx';
+import { Photo } from './Photo.tsx';
+import { RangeBar } from './RangeBar.tsx';
+import { Sparkline } from './Sparkline.tsx';
+
+export const STALE_AFTER_DAYS = 4;
+
+const TILE_CODES = ['EUR', 'USD', 'CHF'];
+
+interface TileProps {
+  pair: string;
+  name: string;
+  value: number;
+  format: (value: number) => string;
+  series: Observation[];
+  date: string;
+  href: string;
+  percent: number;
+}
+
+function Tile(props: TileProps) {
+  return (
+    <li class="tile">
+      <a class="tile__link" href={props.href}>
+        <span class="tile__pair">
+          <span class="tile__code">{props.pair}</span>
+          <span class="tile__name">{props.name}</span>
+        </span>
+        <span class="tile__value">
+          <CountUp value={props.value} format={props.format} />
+        </span>
+        <span class="tile__foot">
+          <Change percent={props.percent} />
+          <Sparkline series={props.series} trend={direction(props.percent)} />
+        </span>
+        <span class="tile__date">
+          {t('home.tileDate', { date: formatDate(lang, props.date, 'short') })}
+        </span>
+      </a>
+    </li>
+  );
+}
+
+function TilePlaceholder() {
+  return <li class="tile tile--empty" aria-hidden="true" />;
+}
+
+export function Hero(props: { nbp: WideSnapshot | undefined; gold: HistoryFile | undefined }) {
+  const tiles = createMemo(() => {
+    const data = props.nbp;
+    if (!data) {
+      return [];
+    }
+    return TILE_CODES.flatMap((code) => {
+      const values = data.rates[code];
+      const change = values ? latestChange(observations(data.dates, values)) : null;
+      const list = values ? observations(data.dates, values) : [];
+      const last = list.at(-1);
+      if (!change || !last) {
+        return [];
+      }
+      return [
+        {
+          pair: `${code}/PLN`,
+          name: currencyName(lang, code, data.names?.[code]),
+          value: change.latest.value,
+          format: (value: number) => formatRate(lang, value),
+          series: sliceSince(list, shiftDate(last.date, -30)),
+          date: last.date,
+          href: currencyPath(lang, code),
+          percent: change.percent,
+        } satisfies TileProps,
+      ];
+    });
+  });
+  const goldTile = createMemo((): TileProps | null => {
+    const file = props.gold;
+    if (!file) {
+      return null;
+    }
+    const list = fileToSeries(file);
+    const change = latestChange(list);
+    const last = list.at(-1);
+    if (!change || !last) {
+      return null;
+    }
+    return {
+      pair: 'XAU/PLN',
+      name: t('home.goldGram'),
+      value: change.latest.value,
+      format: (value: number) => formatMoney(lang, value, 'PLN'),
+      series: sliceSince(list, shiftDate(last.date, -30)),
+      date: last.date,
+      href: PATHS.gold[lang],
+      percent: change.percent,
+    };
+  });
+  return (
+    <section class="landing" aria-labelledby="page-title">
+      <Photo
+        class="landing__photo"
+        name="hero"
+        widths={[480, 960, 1280]}
+        width={1280}
+        height={720}
+        sizes="100vw"
+        alt=""
+        fallback="jpg"
+        priority
+      />
+      <div class="landing__inner">
+        <div class="landing__text">
+          <p class="landing__eyebrow">{t('home.eyebrow')}</p>
+          <h1 id="page-title">{t('home.title')}</h1>
+          <p class="landing__lede">{t('today.lede')}</p>
+          <div class="landing__actions">
+            <a class="button button--primary" href="#board">
+              {t('home.ctaBoard')}
+            </a>
+            <a class="button button--light" href={PATHS.history[lang]}>
+              {t('home.ctaHistory')}
+            </a>
+          </div>
+        </div>
+        <ul class="tiles" aria-label={t('home.tilesLabel')}>
+          <Show
+            when={tiles().length > 0 && goldTile()}
+            fallback={
+              <>
+                <TilePlaceholder />
+                <TilePlaceholder />
+                <TilePlaceholder />
+                <TilePlaceholder />
+              </>
+            }
+          >
+            <For each={tiles()}>{(tile) => <Tile {...tile} />}</For>
+            <Show when={goldTile()}>{(tile) => <Tile {...tile()} />}</Show>
+          </Show>
+        </ul>
+      </div>
+      <p class="landing__credit">
+        <a href={`${PATHS.data[lang]}#image-credits`}>{t('home.photoCredit')}</a>
+      </p>
+    </section>
+  );
+}
+
+interface MoverRow {
+  code: string;
+  name: string;
+  percent: number;
+  value: number;
+  series: Observation[];
+}
+
+function moversOf(data: WideSnapshot): MoverRow[] {
+  const rows: MoverRow[] = [];
+  for (const [code, values] of Object.entries(data.rates)) {
+    const list = observations(data.dates, values);
+    const change = latestChange(list);
+    const last = list.at(-1);
+    if (change?.previous && last && last.date === data.last) {
+      rows.push({
+        code,
+        name: currencyName(lang, code, data.names?.[code]),
+        percent: change.percent,
+        value: change.latest.value,
+        series: sliceSince(list, shiftDate(last.date, -30)),
+      });
+    }
+  }
+  return rows;
+}
+
+function MoverList(props: { title: string; rows: MoverRow[]; kind: 'up' | 'down' }) {
+  return (
+    <div class="movers__col">
+      <h3 class="movers__title">
+        <ArrowIcon direction={props.kind} size={16} />
+        {props.title}
+      </h3>
+      <ol class="movers__list">
+        <For each={props.rows}>
+          {(row) => (
+            <li>
+              <a href={currencyPath(lang, row.code)}>
+                <span class="movers__code">{row.code}</span>
+                <span class="movers__name">{row.name}</span>
+                <Change percent={row.percent} />
+                <Sparkline series={row.series} trend={direction(row.percent)} />
+              </a>
+            </li>
+          )}
+        </For>
+      </ol>
+    </div>
+  );
+}
+
+export function Movers(props: { nbp: WideSnapshot | undefined }) {
+  const rows = createMemo(() => (props.nbp ? moversOf(props.nbp) : []));
+  const risers = createMemo(() =>
+    [...rows()]
+      .filter((row) => row.percent > 0)
+      .sort((a, b) => b.percent - a.percent)
+      .slice(0, 5),
+  );
+  const fallers = createMemo(() =>
+    [...rows()]
+      .filter((row) => row.percent < 0)
+      .sort((a, b) => a.percent - b.percent)
+      .slice(0, 5),
+  );
+  return (
+    <section class="band" aria-labelledby="movers-title">
+      <div class="band__inner">
+        <h2 id="movers-title">{t('home.moversTitle')}</h2>
+        <p class="muted">{t('home.moversText', { count: rows().length })}</p>
+        <div class="movers">
+          <MoverList title={t('home.risers')} rows={risers()} kind="up" />
+          <MoverList title={t('home.fallers')} rows={fallers()} kind="down" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function GoldBand(props: { gold: Loaded<HistoryFile> | undefined }) {
+  const list = createMemo(() => (props.gold ? fileToSeries(props.gold.data) : []));
+  const change = createMemo(() => latestChange(list()));
+  const context = createMemo(() => windowContext(list(), 90));
+  return (
+    <section class="band band--gold" aria-labelledby="gold-band-title">
+      <div class="band__inner gold-band">
+        <div class="gold-band__text">
+          <h2 id="gold-band-title">{t('home.goldTitle')}</h2>
+          <p>{t('home.goldText')}</p>
+          <Show when={change()} fallback={<p class="state">{t('state.loading')}</p>}>
+            {(value) => (
+              <>
+                <p class="gold-band__price">
+                  <span class="gold-band__value">
+                    {formatMoney(lang, value().latest.value, 'PLN')}
+                  </span>
+                  <span class="muted">{t('home.goldPerGram')}</span>
+                </p>
+                <p class="gold-band__meta">
+                  <Change percent={value().percent} />
+                  <span>{t('today.sinceLast')}</span>
+                </p>
+                <p class="muted">
+                  {t('home.goldFixing', { date: formatDate(lang, value().latest.date) })}
+                </p>
+                <div class="gold-band__range">
+                  <h3>{t('context.window', { days: 90 })}</h3>
+                  <RangeBar context={context()} scale={1} />
+                </div>
+              </>
+            )}
+          </Show>
+          <a class="button button--primary" href={PATHS.gold[lang]}>
+            {t('home.goldLink')}
+          </a>
+        </div>
+        <div class="gold-band__art">
+          <Photo
+            name="bars"
+            widths={[400, 800]}
+            width={800}
+            height={480}
+            sizes="(max-width: 860px) 80vw, 420px"
+            alt={t('home.goldImageAlt')}
+            fallback="png"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StepIcon(props: { children: JSX.Element }) {
+  return <span class="step__icon">{props.children}</span>;
+}
+
+export function HowItWorks() {
+  const steps = [
+    { key: 'pick', icon: <ArrowIcon direction="flat" size={20} /> },
+    { key: 'context', icon: <ArrowIcon direction="up" size={20} /> },
+    { key: 'watch', icon: <BellIcon size={20} /> },
+  ];
+  return (
+    <section class="band" aria-labelledby="how-title">
+      <div class="band__inner">
+        <h2 id="how-title">{t('home.howTitle')}</h2>
+        <ol class="steps">
+          <For each={steps}>
+            {(step, index) => (
+              <li class="step">
+                <StepIcon>{step.icon}</StepIcon>
+                <p class="step__number">{t('home.step', { number: index() + 1 })}</p>
+                <h3>{t(`home.step.${step.key}.title`)}</h3>
+                <p>{t(`home.step.${step.key}.text`)}</p>
+              </li>
+            )}
+          </For>
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function ageInDays(iso: string): number {
+  return Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+}
+
+export function isStale(updatedAt: string): boolean {
+  return ageInDays(updatedAt) > STALE_AFTER_DAYS;
+}
+
+export function SourceStatus(props: { meta: Meta | undefined }) {
+  const rows = createMemo(() => {
+    const sources = props.meta?.sources;
+    if (!sources) {
+      return [];
+    }
+    const list = [
+      { key: 'nbpA', name: t('source.nbp') + ', ' + t('home.status.tableA'), item: sources.nbpA },
+      { key: 'nbpGold', name: t('home.status.gold'), item: sources.nbpGold },
+      { key: 'nbpC', name: t('source.nbp') + ', ' + t('home.status.tableC'), item: sources.nbpC },
+      { key: 'ecb', name: t('home.status.ecb'), item: sources.ecb },
+    ];
+    return list.flatMap((entry) => (entry.item ? [{ ...entry, item: entry.item }] : []));
+  });
+  return (
+    <section class="band" aria-labelledby="status-title">
+      <div class="band__inner">
+        <h2 id="status-title">{t('home.statusTitle')}</h2>
+        <p class="muted">{t('home.statusText', { days: STALE_AFTER_DAYS })}</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="status-title">
+          <table class="data-table">
+            <caption class="visually-hidden">{t('home.statusCaption')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('home.status.source')}</th>
+                <th scope="col">{t('home.status.last')}</th>
+                <th scope="col">{t('home.status.saved')}</th>
+                <th scope="col">{t('home.status.state')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <For each={rows()}>
+                {(row) => (
+                  <tr>
+                    <th scope="row">{row.name}</th>
+                    <td>{formatDate(lang, row.item.last)}</td>
+                    <td>
+                      {formatDate(lang, row.item.fetchedAt.slice(0, 10))},{' '}
+                      {formatTime(lang, new Date(row.item.fetchedAt))}
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        classList={{ 'badge--stale': isStale(row.item.fetchedAt) }}
+                      >
+                        {isStale(row.item.fetchedAt)
+                          ? t('home.status.stale')
+                          : t('home.status.fresh')}
+                      </span>
+                    </td>
+                  </tr>
+                )}
+              </For>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Audience() {
+  const people = ['travellers', 'business', 'savers'];
+  return (
+    <section class="band" aria-labelledby="for-title">
+      <div class="band__inner">
+        <h2 id="for-title">{t('home.forTitle')}</h2>
+        <ul class="cards">
+          <For each={people}>
+            {(key) => (
+              <li class="card">
+                <h3>{t(`home.for.${key}.title`)}</h3>
+                <p>{t(`home.for.${key}.text`)}</p>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function Faq() {
+  const items = ['source', 'buy', 'privacy'];
+  return (
+    <section class="band" aria-labelledby="faq-title">
+      <div class="band__inner faq">
+        <h2 id="faq-title">{t('home.faqTitle')}</h2>
+        <div class="faq__list">
+          <For each={items}>
+            {(key) => (
+              <details class="faq__item">
+                <summary>{t(`home.faq.${key}.q`)}</summary>
+                <p>{t(`home.faq.${key}.a`)}</p>
+              </details>
+            )}
+          </For>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function SupportCard() {
+  return (
+    <section class="band" aria-labelledby="support-title">
+      <div class="band__inner support-card">
+        <div class="support-card__coin">
+          <Photo
+            name="coin"
+            widths={[320, 640]}
+            width={640}
+            height={640}
+            sizes="160px"
+            alt={t('home.coinAlt')}
+            fallback="jpg"
+          />
+        </div>
+        <div>
+          <h2 id="support-title">{t('home.supportTitle')}</h2>
+          <p>{t('home.supportText')}</p>
+          <p class="support-card__links">
+            <a class="button button--quiet" href={SPONSORS_URL} rel="noopener noreferrer">
+              <HeartIcon size={14} />
+              GitHub Sponsors
+            </a>
+            <Show when={PATRONITE_URL}>
+              <a class="button button--quiet" href={PATRONITE_URL} rel="noopener noreferrer">
+                <HeartIcon size={14} />
+                Patronite
+              </a>
+            </Show>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ClosingCta() {
+  return (
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="closing__inner">
+        <h2 id="closing-title">{t('home.closingTitle')}</h2>
+        <p>{t('home.closingText')}</p>
+        <div class="landing__actions">
+          <a class="button button--primary" href={PATHS.trip[lang]}>
+            {t('nav.trip')}
+          </a>
+          <a class="button button--light" href={PATHS.watch[lang]}>
+            {t('nav.watch')}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

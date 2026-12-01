@@ -1,3 +1,3 @@
 # src
 
-The application. Built from v0.3.0 on; see the technology stack in the main README.
+The application: `pages/` and `components/` are the screens, `lib/` the logic and data loading, `routes.ts` the route table. See [.docs/architecture.md](../.docs/architecture.md).

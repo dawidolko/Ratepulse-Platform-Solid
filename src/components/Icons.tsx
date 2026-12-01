@@ -66,6 +66,22 @@ export function MenuIcon(props: IconProps) {
   );
 }
 
+export function CloseIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+    </Svg>
+  );
+}
+
+export function UpIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+    </Svg>
+  );
+}
+
 export function BellIcon(props: IconProps) {
   return (
     <Svg {...props}>
@@ -101,5 +117,37 @@ export function LogoMark(props: IconProps) {
         stroke-linejoin="round"
       />
     </svg>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8 3v10M3 8h10" />
+    </Svg>
+  );
+}
+
+export function MinusIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 8h10" />
+    </Svg>
+  );
+}
+
+export function ResetIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.5 2.5v3h3" />
+    </Svg>
+  );
+}
+
+export function ExpandIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+    </Svg>
   );
 }

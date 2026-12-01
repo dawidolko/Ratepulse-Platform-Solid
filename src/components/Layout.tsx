@@ -8,12 +8,19 @@ import type { JSX } from 'solid-js';
 import { For, Show, createResource, createSignal, onCleanup, onMount } from 'solid-js';
 import { lang, route, t } from '../app-state.ts';
 import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config.ts';
-import { loadMeta } from '../lib/data.ts';
+import { loadMeta, loadNbpRecent } from '../lib/data.ts';
 import { formatDate } from '../lib/format.ts';
 import { setTheme, theme } from '../lib/theme.ts';
 import { NAV_PAGES, PATHS, pathFor } from '../routes.ts';
+import type { StaticPage } from '../routes.ts';
 import type { Lang } from '../routes.ts';
-import { HeartIcon, LogoMark, MenuIcon, MoonIcon, SunIcon } from './Icons.tsx';
+import { CloseIcon, HeartIcon, LogoMark, MenuIcon, MoonIcon, SunIcon, UpIcon } from './Icons.tsx';
+import { CurrencySidebar } from './CurrencySidebar.tsx';
+import { isStale } from './Landing.tsx';
+import { NextSteps } from './NextSteps.tsx';
+import { OnThisPage } from './OnThisPage.tsx';
+
+const EXTRA_PAGES: StaticPage[] = ['data', 'accessibility', 'support'];
 
 function otherLang(): Lang {
   return lang === 'pl' ? 'en' : 'pl';
@@ -46,68 +53,160 @@ function ThemeToggle() {
   );
 }
 
+function focusableIn(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(
+    (element) => element.offsetParent !== null || element === document.activeElement,
+  );
+}
+
+function setPageInert(inert: boolean): void {
+  for (const selector of ['#main', '.footer', '.skip-link', '.header__bar']) {
+    document.querySelector(selector)?.toggleAttribute('inert', inert);
+  }
+}
+
 function Header() {
   const [open, setOpen] = createSignal(false);
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && open()) {
-      setOpen(false);
+  let drawer: HTMLElement | undefined;
+  const close = (restoreFocus: boolean) => {
+    setOpen(false);
+    setPageInert(false);
+    if (restoreFocus) {
       document.getElementById('menu-button')?.focus();
     }
   };
-  onMount(() => document.addEventListener('keydown', onKey));
-  onCleanup(() => document.removeEventListener('keydown', onKey));
+  const openDrawer = () => {
+    setOpen(true);
+    setPageInert(true);
+    queueMicrotask(() => (drawer ? focusableIn(drawer)[0]?.focus() : undefined));
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (!open() || !drawer) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      close(true);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const items = focusableIn(drawer);
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) {
+        return;
+      }
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  };
+  const onResize = () => {
+    if (open() && window.matchMedia('(min-width: 861px)').matches) {
+      close(false);
+    }
+  };
+  onMount(() => {
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+  });
+  onCleanup(() => {
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', onResize);
+  });
   return (
     <header class="header">
-      <div class="header__inner">
+      <div class="header__inner header__bar">
         <a class="brand" href={PATHS.today[lang]}>
           <LogoMark />
           <span class="brand__name">Ratepulse</span>
           <span class="visually-hidden">, {t('header.home')}</span>
         </a>
-        <button
-          id="menu-button"
-          type="button"
-          class="header__tool header__menu"
-          aria-expanded={open()}
-          aria-controls="site-nav"
-          onClick={() => setOpen(!open())}
-        >
-          <MenuIcon size={18} />
-          <span>{t('header.menu')}</span>
-        </button>
-        <nav
-          id="site-nav"
-          class="nav"
-          classList={{ 'is-open': open() }}
-          aria-label={t('header.nav')}
-        >
-          <ul>
-            <For each={NAV_PAGES}>
-              {(page) => (
-                <li>
-                  <a
-                    href={PATHS[page][lang]}
-                    aria-current={route.page === page ? 'page' : undefined}
-                  >
-                    {t(`nav.${page}`)}
-                  </a>
-                </li>
-              )}
-            </For>
-          </ul>
+        <nav class="nav nav--desktop" aria-label={t('header.nav')}>
+          <NavLinks />
         </nav>
         <div class="header__tools">
           <LanguageLink />
           <ThemeToggle />
+          <button
+            id="menu-button"
+            type="button"
+            class="header__tool header__menu"
+            aria-expanded={open()}
+            aria-controls="site-drawer"
+            onClick={openDrawer}
+          >
+            <MenuIcon size={18} />
+            <span>{t('header.menu')}</span>
+          </button>
         </div>
       </div>
+      <Show when={open()}>
+        <div class="drawer">
+          <button
+            type="button"
+            class="drawer__backdrop"
+            tabindex="-1"
+            aria-hidden="true"
+            onClick={() => close(true)}
+          />
+          <nav
+            id="site-drawer"
+            class="drawer__panel"
+            aria-label={t('header.nav')}
+            ref={(element) => {
+              drawer = element;
+            }}
+          >
+            <button type="button" class="header__tool drawer__close" onClick={() => close(true)}>
+              <CloseIcon size={18} />
+              <span>{t('header.close')}</span>
+            </button>
+            <NavLinks />
+            <ul class="drawer__extra">
+              <For each={EXTRA_PAGES}>
+                {(page) => (
+                  <li>
+                    <a
+                      href={PATHS[page][lang]}
+                      aria-current={route.page === page ? 'page' : undefined}
+                    >
+                      {t(`nav.${page}`)}
+                    </a>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </nav>
+        </div>
+      </Show>
     </header>
+  );
+}
+
+function NavLinks() {
+  return (
+    <ul>
+      <For each={NAV_PAGES}>
+        {(page) => (
+          <li>
+            <a href={PATHS[page][lang]} aria-current={route.page === page ? 'page' : undefined}>
+              {t(`nav.${page}`)}
+            </a>
+          </li>
+        )}
+      </For>
+    </ul>
   );
 }
 
 function Footer() {
   const [meta] = createResource(loadMeta);
   const year = new Date().getFullYear();
+  const target = otherLang();
   return (
     <footer class="footer">
       <div class="footer__inner">
@@ -117,7 +216,7 @@ function Footer() {
           <Show when={meta()}>
             {(loaded) => (
               <p class="muted">
-                {t('footer.updated', {
+                {t(isStale(loaded().updatedAt) ? 'footer.stale' : 'footer.updated', {
                   date: formatDate(lang, loaded().updatedAt.slice(0, 10)),
                 })}
               </p>
@@ -125,48 +224,89 @@ function Footer() {
           </Show>
           <p class="muted">{t('footer.disclaimer')}</p>
         </section>
-        <section class="footer__block" aria-labelledby="footer-site">
+        <nav class="footer__block" aria-labelledby="footer-site">
           <h2 id="footer-site">{t('footer.site')}</h2>
           <ul class="footer__links">
-            <li>
-              <a href={PATHS.data[lang]}>{t('nav.data')}</a>
-            </li>
-            <li>
-              <a href={PATHS.accessibility[lang]}>{t('nav.accessibility')}</a>
-            </li>
-            <li>
-              <a href={PATHS.support[lang]}>{t('nav.support')}</a>
-            </li>
-            <li>
-              <a href={REPO_URL}>{t('footer.code')}</a>
-            </li>
+            <For each={[...NAV_PAGES, ...EXTRA_PAGES]}>
+              {(page) => (
+                <li>
+                  <a href={PATHS[page][lang]}>{t(`nav.${page}`)}</a>
+                </li>
+              )}
+            </For>
           </ul>
-        </section>
+        </nav>
         <section class="footer__block" aria-labelledby="footer-support">
           <h2 id="footer-support">{t('footer.support')}</h2>
           <p>{t('footer.supportText')}</p>
           <ul class="footer__links">
             <li>
-              <a class="support-link" href={SPONSORS_URL}>
+              <a class="support-link" href={SPONSORS_URL} rel="noopener noreferrer">
                 <HeartIcon size={14} />
                 <span>GitHub Sponsors</span>
               </a>
             </li>
             <Show when={PATRONITE_URL}>
               <li>
-                <a class="support-link" href={PATRONITE_URL}>
+                <a class="support-link" href={PATRONITE_URL} rel="noopener noreferrer">
                   <HeartIcon size={14} />
                   <span>Patronite</span>
                 </a>
               </li>
             </Show>
+            <li>
+              <a href={REPO_URL} rel="noopener noreferrer">
+                {t('footer.code')}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${pathFor(route, target)}${window.location.search}`}
+                hreflang={target}
+                lang={target}
+              >
+                {t('footer.language')}
+              </a>
+            </li>
           </ul>
         </section>
       </div>
-      <p class="footer__legal">
-        © {year} <a href={AUTHOR_URL}>{AUTHOR_NAME}</a>. {t('footer.license')}
-      </p>
+      <div class="footer__legal">
+        <p>
+          © {year}{' '}
+          <a href={AUTHOR_URL} rel="noopener noreferrer">
+            {AUTHOR_NAME}
+          </a>
+          . {t('footer.license')}
+        </p>
+        <button type="button" class="to-top" onClick={scrollToTop}>
+          <UpIcon size={16} />
+          <span>{t('footer.top')}</span>
+        </button>
+      </div>
     </footer>
+  );
+}
+
+function scrollToTop(): void {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  const main = document.getElementById('main');
+  main?.focus({ preventScroll: true });
+}
+
+function CurrencyAside() {
+  const [nbp] = createResource(loadNbpRecent);
+  return (
+    <Show when={nbp()}>
+      {(loaded) => (
+        <CurrencySidebar
+          codes={Object.keys(loaded().data.rates).sort()}
+          current={route.code ?? ''}
+          names={loaded().data.names}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -178,7 +318,25 @@ export function Layout(props: { children: JSX.Element }) {
       </a>
       <Header />
       <main id="main" class="main" tabindex="-1">
-        {props.children}
+        <Show
+          when={route.page === 'today'}
+          fallback={
+            <div class="container with-sidebar">
+              <aside class="side">
+                <OnThisPage />
+                <Show when={route.page === 'currency'}>
+                  <CurrencyAside />
+                </Show>
+              </aside>
+              <div class="with-sidebar__main">
+                {props.children}
+                <NextSteps />
+              </div>
+            </div>
+          }
+        >
+          {props.children}
+        </Show>
       </main>
       <Footer />
     </>

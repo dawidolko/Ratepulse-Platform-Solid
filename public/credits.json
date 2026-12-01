@@ -1,0 +1,31 @@
+{
+  "images": [
+    {
+      "file": "img/hero-*",
+      "title": "Currency exchange (rate board and banknote specimens in a Warsaw exchange office)",
+      "author": "Togrul Safarov (User:Brandmeister)",
+      "source": "https://commons.wikimedia.org/wiki/File:Currency_exchange.jpg",
+      "license": "Public domain",
+      "country": "Poland",
+      "note": "Cropped to the rate board."
+    },
+    {
+      "file": "img/bars-*",
+      "title": "Gold Ingots on white background (two gold bars)",
+      "author": "Szaaman",
+      "source": "https://commons.wikimedia.org/wiki/File:Gold_Ingots_on_white_background.jpg",
+      "license": "Public domain",
+      "country": "Not stated",
+      "note": "White background made transparent."
+    },
+    {
+      "file": "img/coin-*",
+      "title": "1 złoty 15 kopeks, 1834 (reverse), silver coin",
+      "author": "Muzeum Narodowe w Krakowie",
+      "source": "https://commons.wikimedia.org/wiki/File:Muzeum_Narodowe_w_Krakowie_1_zloty_15_kpiejek_1834_NG_rewers.jpg",
+      "license": "CC0 1.0",
+      "country": "Poland",
+      "note": "Cropped to a square."
+    }
+  ]
+}

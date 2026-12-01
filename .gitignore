@@ -7,3 +7,4 @@ public-dev/
 .DS_Store
 *.log
 test-results/
+.tools/source-images/

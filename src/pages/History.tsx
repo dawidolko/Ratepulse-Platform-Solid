@@ -94,7 +94,7 @@ export function HistoryPage() {
   );
 
   createEffect(() => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(window.location.search);
     params.set('base', base());
     params.set('c', codes().join(','));
     params.set('range', range());

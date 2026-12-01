@@ -6,9 +6,12 @@
  * Vite produces one index.html; this writes a copy for every page in both
  * languages (dist/<path>/index.html) with its own <html lang>, title,
  * description, canonical URL, hreflang links, Open Graph and Twitter tags,
- * JSON-LD and a <noscript> fallback with real rates from the snapshot. It
+ * JSON-LD and a <noscript> fallback with real rates from the snapshot. The home
+ * page also preloads the hero photo. It
  * also writes 404.html, sitemap.xml and robots.txt, preloads the main font
- * and copies the JSON snapshot from data/ into dist/data/.
+ * and copies the JSON snapshot from data/ into dist/data/. Old Polish slugs
+ * (LEGACY_PATHS and /waluta/<code>/) become small redirect pages that point
+ * at the English-slug address; they are noindex and not in the sitemap.
  *
  * SITE_URL can be overridden for local test builds.
  */
@@ -18,7 +21,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_NAME, SITE_URL as DEFAULT_SITE_URL } from '../../src/config.ts';
 import { translate } from '../../src/i18n.ts';
-import { LANGS, PATHS, currencyPath } from '../../src/routes.ts';
+import {
+  LANGS,
+  LEGACY_CURRENCY_PREFIX,
+  LEGACY_PATHS,
+  PATHS,
+  currencyPath,
+} from '../../src/routes.ts';
 import type { Lang, StaticPage } from '../../src/routes.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -224,6 +233,37 @@ async function writePage(path: string, html: string): Promise<void> {
   await writeFile(target, html, 'utf8');
 }
 
+function redirectHtml(target: string): string {
+  const url = `${SITE_URL}${target}`;
+  return `<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Przekierowanie | Redirect | ${SITE_NAME}</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=${target}" />
+    <link rel="canonical" href="${url}" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'none'; base-uri 'none'" />
+  </head>
+  <body>
+    <p><a href="${target}">${escapeHtml(url)}</a></p>
+  </body>
+</html>
+`;
+}
+
+async function writeRedirects(codes: string[]): Promise<number> {
+  const table: Record<string, string> = { ...LEGACY_PATHS };
+  for (const code of codes) {
+    table[`${LEGACY_CURRENCY_PREFIX}${code.toLowerCase()}/`] = currencyPath('pl', code);
+  }
+  for (const [from, to] of Object.entries(table)) {
+    await writePage(from, redirectHtml(to));
+  }
+  return Object.keys(table).length;
+}
+
 async function copyData(): Promise<number> {
   let count = 0;
   const walk = async (dir: string): Promise<void> => {
@@ -358,9 +398,14 @@ async function main(): Promise<void> {
     });
   }
 
+  const heroPreload = `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-480.avif 480w, /img/hero-960.avif 960w, /img/hero-1280.avif 1280w" imagesizes="100vw" fetchpriority="high" />`;
   for (const spec of pages) {
+    const isToday = spec.path.pl === PATHS.today.pl;
     for (const lang of LANGS) {
-      await writePage(spec.path[lang], pageHtml(template, spec, lang, preload));
+      await writePage(
+        spec.path[lang],
+        pageHtml(template, spec, lang, isToday ? `${preload}\n    ${heroPreload}` : preload),
+      );
     }
   }
 
@@ -404,9 +449,10 @@ async function main(): Promise<void> {
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
     'utf8',
   );
+  const redirects = await writeRedirects(codes);
   const dataFiles = await copyData();
   console.log(
-    `Prerendered ${pages.length * LANGS.length} pages + 404, copied ${dataFiles} data files.`,
+    `Prerendered ${pages.length * LANGS.length} pages + 404, ${redirects} redirects, copied ${dataFiles} data files.`,
   );
 }
 

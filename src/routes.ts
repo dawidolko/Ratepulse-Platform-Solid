@@ -1,7 +1,9 @@
 /**
  * The route table, shared by the browser app and the prerender script.
  *
- * Polish lives at the root and English under /en/, each with its own slugs.
+ * Polish lives at the root and English under /en/, both with the same English
+ * slugs. LEGACY_PATHS lists the old Polish slugs, which the build turns into
+ * small redirect pages.
  * Every page is a real HTML file (the site is a multi-page app), so links are
  * plain anchors and each page carries its own title, canonical and hreflang.
  */
@@ -17,18 +19,30 @@ export type PageId = StaticPage | 'currency' | 'notFound';
 
 export const PATHS: Record<StaticPage, Record<Lang, string>> = {
   today: { pl: '/', en: '/en/' },
-  history: { pl: '/historia/', en: '/en/history/' },
-  gold: { pl: '/zloto/', en: '/en/gold/' },
-  trip: { pl: '/podroz/', en: '/en/trip/' },
-  watch: { pl: '/obserwowane/', en: '/en/watch/' },
-  data: { pl: '/o-danych/', en: '/en/data/' },
-  support: { pl: '/wsparcie/', en: '/en/support/' },
-  accessibility: { pl: '/dostepnosc/', en: '/en/accessibility/' },
+  history: { pl: '/history/', en: '/en/history/' },
+  gold: { pl: '/gold/', en: '/en/gold/' },
+  trip: { pl: '/trip/', en: '/en/trip/' },
+  watch: { pl: '/watch/', en: '/en/watch/' },
+  data: { pl: '/data/', en: '/en/data/' },
+  support: { pl: '/support/', en: '/en/support/' },
+  accessibility: { pl: '/accessibility/', en: '/en/accessibility/' },
 };
+
+export const LEGACY_PATHS: Record<string, string> = {
+  '/historia/': '/history/',
+  '/zloto/': '/gold/',
+  '/podroz/': '/trip/',
+  '/obserwowane/': '/watch/',
+  '/o-danych/': '/data/',
+  '/wsparcie/': '/support/',
+  '/dostepnosc/': '/accessibility/',
+};
+
+export const LEGACY_CURRENCY_PREFIX = '/waluta/';
 
 export const NAV_PAGES: StaticPage[] = ['today', 'history', 'gold', 'trip', 'watch'];
 
-const CURRENCY_PREFIX: Record<Lang, string> = { pl: '/waluta/', en: '/en/currency/' };
+const CURRENCY_PREFIX: Record<Lang, string> = { pl: '/currency/', en: '/en/currency/' };
 
 export function currencyPath(lang: Lang, code: string): string {
   return `${CURRENCY_PREFIX[lang]}${code.toLowerCase()}/`;
@@ -54,7 +68,7 @@ export function resolveRoute(pathname: string): Route {
     }
   }
   const match = path.match(
-    lang === 'en' ? /^\/en\/currency\/([a-z]{3})\/$/ : /^\/waluta\/([a-z]{3})\/$/,
+    lang === 'en' ? /^\/en\/currency\/([a-z]{3})\/$/ : /^\/currency\/([a-z]{3})\/$/,
   );
   if (match?.[1]) {
     return { lang, page: 'currency', code: match[1].toUpperCase() };

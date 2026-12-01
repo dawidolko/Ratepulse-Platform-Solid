@@ -31,11 +31,11 @@ check(
   failures,
 );
 
-await page.goto(`${BASE}/zloto/`);
+await page.goto(`${BASE}/gold/`);
 const early = await page.evaluate(() => document.documentElement.dataset.theme);
 check(early === 'light', 'the choice is applied on the next page', failures);
 
-await page.getByRole('link', { name: 'English version' }).click();
+await page.locator('.header__tool[hreflang="en"]').click();
 await page.waitForURL(/\/en\/gold\/$/);
 check(
   (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light',

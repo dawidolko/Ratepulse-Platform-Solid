@@ -11,7 +11,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'public-dev/**', 'node_modules/**', 'public/a11y/**', 'data/**'],
+    ignores: [
+      'dist/**',
+      'public-dev/**',
+      'node_modules/**',
+      'public/a11y/**',
+      'public/theme-init.js',
+      'data/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -29,7 +29,7 @@ const SHOTS = [
   { name: 'gold-dark', path: '/en/gold/', theme: 'dark', viewport: DESKTOP },
   { name: 'trip-light', path: '/en/trip/', theme: 'light', viewport: DESKTOP },
   { name: 'mobile-dark', path: '/', theme: 'dark', viewport: PHONE },
-  { name: 'mobile-light', path: '/podroz/', theme: 'light', viewport: PHONE },
+  { name: 'mobile-light', path: '/trip/', theme: 'light', viewport: PHONE },
 ];
 
 await mkdir('docs/screenshots', { recursive: true });

@@ -8,7 +8,12 @@
 
 import { spawn } from 'node:child_process';
 
-const SUITES = ['tests/theme.spec.mjs', 'tests/interaction.spec.mjs', 'tests/a11y.spec.mjs'];
+const SUITES = [
+  'tests/theme.spec.mjs',
+  'tests/interaction.spec.mjs',
+  'tests/layout.spec.mjs',
+  'tests/a11y.spec.mjs',
+];
 const port = 4173;
 let server = null;
 

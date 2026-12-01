@@ -8,7 +8,8 @@
  */
 
 import { createEffect, onCleanup, onMount } from 'solid-js';
-import { lang } from '../app-state.ts';
+import { lang, t } from '../app-state.ts';
+import { ExpandIcon, MinusIcon, PlusIcon, ResetIcon } from './Icons.tsx';
 import { formatDate } from '../lib/format.ts';
 import type { Observation } from '../lib/stats.ts';
 import { cssVar, theme } from '../lib/theme.ts';
@@ -30,6 +31,7 @@ type EChartsInstance = ReturnType<typeof import('../lib/echarts.ts').init>;
 
 export function Chart(props: ChartProps) {
   let container: HTMLDivElement | undefined;
+  let frame: HTMLDivElement | undefined;
   let chart: EChartsInstance | null = null;
   let resizeObserver: ResizeObserver | null = null;
 
@@ -78,20 +80,22 @@ export function Chart(props: ChartProps) {
         axisLabel: { color: ink, formatter: (value: number) => props.format(value) },
         splitLine: { lineStyle: { color: line, type: 'dashed' } },
       },
-      dataZoom: props.zoom
-        ? [
-            { type: 'inside', filterMode: 'none' },
-            {
-              type: 'slider',
-              height: 24,
-              bottom: 8,
-              borderColor: line,
-              textStyle: { color: ink },
-              labelFormatter: (value: number) =>
-                formatDate(lang, new Date(value).toISOString().slice(0, 10), 'short'),
-            },
-          ]
-        : [],
+      dataZoom: [
+        { type: 'inside', filterMode: 'none' },
+        ...(props.zoom
+          ? [
+              {
+                type: 'slider',
+                height: 24,
+                bottom: 8,
+                borderColor: line,
+                textStyle: { color: ink },
+                labelFormatter: (value: number) =>
+                  formatDate(lang, new Date(value).toISOString().slice(0, 10), 'short'),
+              },
+            ]
+          : []),
+      ],
       series: props.series.map((series) => ({
         name: series.name,
         type: 'line',
@@ -124,13 +128,56 @@ export function Chart(props: ChartProps) {
     chart?.dispose();
   });
 
+  const zoomBy = (factor: number) => {
+    const current = (chart?.getOption() as { dataZoom?: { start: number; end: number }[] })
+      ?.dataZoom?.[0];
+    if (!chart || !current) {
+      return;
+    }
+    const middle = (current.start + current.end) / 2;
+    const half = Math.min(50, Math.max(1, ((current.end - current.start) / 2) * factor));
+    chart.dispatchAction({
+      type: 'dataZoom',
+      start: Math.max(0, middle - half),
+      end: Math.min(100, middle + half),
+    });
+  };
+  const reset = () => chart?.dispatchAction({ type: 'dataZoom', start: 0, end: 100 });
+  const fullscreen = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void frame?.requestFullscreen();
+    }
+  };
+
   return (
-    <div
-      ref={container}
-      class="chart"
-      role="img"
-      aria-label={props.label}
-      style={{ height: `${props.height ?? 360}px` }}
-    />
+    <div class="chart-frame" ref={frame}>
+      <div class="chart-tools" role="group" aria-label={t('chart.controls')}>
+        <button type="button" class="chart-tool" onClick={() => zoomBy(0.5)}>
+          <PlusIcon size={16} />
+          <span>{t('chart.zoomIn')}</span>
+        </button>
+        <button type="button" class="chart-tool" onClick={() => zoomBy(2)}>
+          <MinusIcon size={16} />
+          <span>{t('chart.zoomOut')}</span>
+        </button>
+        <button type="button" class="chart-tool" onClick={reset}>
+          <ResetIcon size={16} />
+          <span>{t('chart.reset')}</span>
+        </button>
+        <button type="button" class="chart-tool" onClick={fullscreen}>
+          <ExpandIcon size={16} />
+          <span>{t('chart.fullscreen')}</span>
+        </button>
+      </div>
+      <div
+        ref={container}
+        class="chart"
+        role="img"
+        aria-label={props.label}
+        style={{ height: `${props.height ?? 360}px` }}
+      />
+    </div>
   );
 }

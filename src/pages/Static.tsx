@@ -38,6 +38,49 @@ function Paragraphs(props: { prefix: string; count: number }) {
   );
 }
 
+interface Credit {
+  title: string;
+  author: string;
+  source: string;
+  license: string;
+  country: string;
+  note: string;
+}
+
+async function loadCredits(): Promise<Credit[]> {
+  const response = await fetch('/credits.json');
+  const file = (await response.json()) as { images: Credit[] };
+  return file.images;
+}
+
+function ImageCredits() {
+  const [credits] = createResource(loadCredits);
+  return (
+    <>
+      <h2 id="image-credits">{t('data.creditsTitle')}</h2>
+      <p>{t('data.creditsText')}</p>
+      <ul class="plain-list">
+        <For each={credits()}>
+          {(credit) => (
+            <li>
+              <a href={credit.source} rel="noopener noreferrer">
+                {credit.title}
+              </a>
+              {'. '}
+              {t('data.creditsLine', {
+                author: credit.author,
+                license: credit.license,
+                country: credit.country,
+              })}{' '}
+              {credit.note}
+            </li>
+          )}
+        </For>
+      </ul>
+    </>
+  );
+}
+
 export function DataPage() {
   const [meta] = createResource(loadMeta);
   return (
@@ -63,7 +106,9 @@ export function DataPage() {
                 return (
                   <tr>
                     <th scope="row">
-                      <a href={row.url}>{t(`data.dataset.${row.key}`)}</a>
+                      <a href={row.url} rel="noopener noreferrer">
+                        {t(`data.dataset.${row.key}`)}
+                      </a>
                     </th>
                     <td>
                       <Show when={entry()} fallback={'–'}>
@@ -112,8 +157,12 @@ export function DataPage() {
         </For>
       </ul>
       <p>
-        {t('data.codeText')} <a href={REPO_URL}>{t('footer.code')}</a>
+        {t('data.codeText')}{' '}
+        <a href={REPO_URL} rel="noopener noreferrer">
+          {t('footer.code')}
+        </a>
       </p>
+      <ImageCredits />
     </article>
   );
 }
@@ -125,12 +174,12 @@ export function SupportPage() {
       <p class="lede">{t('support.lede')}</p>
       <Paragraphs prefix="support" count={2} />
       <div class="support-actions">
-        <a class="button button--primary" href={SPONSORS_URL}>
+        <a class="button button--primary" href={SPONSORS_URL} rel="noopener noreferrer">
           <HeartIcon size={16} />
           <span>{t('support.sponsors')}</span>
         </a>
         <Show when={PATRONITE_URL}>
-          <a class="button" href={PATRONITE_URL}>
+          <a class="button" href={PATRONITE_URL} rel="noopener noreferrer">
             <HeartIcon size={16} />
             <span>{t('support.patronite')}</span>
           </a>
@@ -138,7 +187,10 @@ export function SupportPage() {
       </div>
       <h2>{t('support.otherTitle')}</h2>
       <p>
-        {t('support.otherText')} <a href={`${REPO_URL}/issues`}>{t('support.issues')}</a>
+        {t('support.otherText')}{' '}
+        <a href={`${REPO_URL}/issues`} rel="noopener noreferrer">
+          {t('support.issues')}
+        </a>
       </p>
     </article>
   );
@@ -161,7 +213,10 @@ export function AccessibilityPage() {
       </ul>
       <h2>{t('a11y.contactTitle')}</h2>
       <p>
-        {t('a11y.contactText')} <a href={`${REPO_URL}/issues`}>{t('support.issues')}</a>
+        {t('a11y.contactText')}{' '}
+        <a href={`${REPO_URL}/issues`} rel="noopener noreferrer">
+          {t('support.issues')}
+        </a>
       </p>
       <p class="muted">{t('a11y.date')}</p>
     </article>
