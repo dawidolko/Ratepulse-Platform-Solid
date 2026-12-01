@@ -120,7 +120,7 @@ export function GoldPage() {
                 {(days) => (
                   <div class="context-grid__item">
                     <h3>{t('context.window', { days })}</h3>
-                    <RangeBar context={windowContext(pln(), days)} />
+                    <RangeBar context={windowContext(pln(), days)} digits={2} />
                   </div>
                 )}
               </For>
