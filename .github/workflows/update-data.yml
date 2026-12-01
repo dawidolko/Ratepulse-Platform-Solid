@@ -1,0 +1,62 @@
+name: Update data
+
+# =============================================================================
+# Runs the data jobs in scripts/fetch/ on working days after the ECB fixing
+# (published around 16:00 CET; NBP table A is out by 12:15), commits the new
+# snapshot in data/ and starts a deploy so the static pages carry it. Both
+# sources are public and keyless. A source that changes its shape makes its
+# job fail, so nothing half-written is ever committed. A run that only
+# refreshes the fetch times in data/meta.json commits nothing.
+# =============================================================================
+
+on:
+  schedule:
+    - cron: '25 15 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Fetch and commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: NBP (tables A, B, C and gold)
+        run: node scripts/fetch/nbp.ts
+
+      - name: ECB reference rates (Frankfurter)
+        run: node scripts/fetch/ecb.ts
+
+      - name: Commit the snapshot
+        id: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git add data
+          if git diff --cached --quiet -- data ':(exclude)data/meta.json'; then
+            echo "No new rates."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(data): update rates snapshot"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy the new snapshot
+        if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

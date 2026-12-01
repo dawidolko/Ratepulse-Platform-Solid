@@ -1,0 +1,9 @@
+node_modules
+dist
+public-dev
+package-lock.json
+data
+public/a11y
+.github/FUNDING.yml
+docs/readme
+*.min.*

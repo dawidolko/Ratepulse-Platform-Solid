@@ -1,0 +1,62 @@
+{
+  "name": "ratepulse",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Ratepulse: exchange rates and gold with the story behind the numbers. NBP and ECB reference rates, SolidJS, Apache ECharts, fully static.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dawid Olko",
+  "homepage": "https://ratepulse.dawidolko.pl",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dawidolko/Ratepulse-Platform-Solid.git"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/build/copy-data.ts public-dev && vite",
+    "build": "vite build && node scripts/build/prerender.ts",
+    "serve": "node .tools/scripts/serve.mjs dist 4173",
+    "fetch:nbp": "node scripts/fetch/nbp.ts",
+    "fetch:ecb": "node scripts/fetch/ecb.ts",
+    "fetch": "npm run fetch:nbp && npm run fetch:ecb",
+    "brand:assets": "node .tools/scripts/generate-brand-assets.mjs",
+    "screenshots": "node .tools/scripts/screenshots.mjs",
+    "check:secrets": "node .tools/scripts/check-secrets.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run",
+    "test:theme": "node tests/theme.spec.mjs",
+    "test:interaction": "node tests/interaction.spec.mjs",
+    "test:a11y": "node tests/a11y.spec.mjs",
+    "test:browser": "node tests/run-browser.mjs",
+    "test": "npm run test:unit && npm run test:browser",
+    "check": "npm run check:secrets && npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build && npm run test:browser",
+    "verify": "npm run check:secrets && npm run typecheck && npm run lint && npm run format:check && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/recursive": "5.3.0",
+    "echarts": "6.1.0",
+    "solid-js": "1.9.20"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "^10.16.0",
+    "eslint-plugin-solid": "0.20.1",
+    "globals": "17.15.0",
+    "playwright": "1.62.1",
+    "prettier": "3.10.1",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vite-plugin-solid": "2.11.17",
+    "vitest": "5.1.2"
+  }
+}
