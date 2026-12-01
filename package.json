@@ -15,7 +15,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "node scripts/build/copy-data.ts public-dev && vite",
+    "dev": "vite",
     "build": "vite build && node scripts/build/prerender.ts",
     "serve": "node .tools/scripts/serve.mjs dist 4173",
     "fetch:nbp": "node scripts/fetch/nbp.ts",
