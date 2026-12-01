@@ -585,6 +585,7 @@ code,
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem 1.25rem;
+  max-width: 100%;
   margin-bottom: 1rem;
 }
 
@@ -594,6 +595,8 @@ code,
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
   gap: 0.3rem;
   min-width: 0;
 }
@@ -614,6 +617,12 @@ code,
   margin: 0;
   font-size: 0.875rem;
   color: var(--ink-soft);
+}
+
+.field select,
+.field__row select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 select,
@@ -660,7 +669,7 @@ input:hover {
   flex-wrap: wrap;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 22px;
   background: var(--panel);
 }
 
@@ -1258,4 +1267,11 @@ input:hover {
   .segmented__option input:checked + span {
     outline: 2px solid Highlight;
   }
+}
+
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 28px;
 }

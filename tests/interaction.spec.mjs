@@ -167,6 +167,14 @@ const overflow = await phone.evaluate(
   () => document.documentElement.scrollWidth - window.innerWidth,
 );
 check(overflow <= 0, 'no horizontal scrolling at 360 px', failures);
+for (const path of ['/', '/historia/?base=PLN&c=EUR,USD&range=1y']) {
+  await phone.setViewportSize({ width: 320, height: 640 });
+  await phone.goto(BASE + path, { waitUntil: 'networkidle' });
+  const spill = await phone.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  check(spill <= 0, `no horizontal scrolling at 320 px on ${path}`, failures);
+}
 await mobile.close();
 
 check(errors.length === 0, `no script errors (${errors.join(' | ')})`, failures);
