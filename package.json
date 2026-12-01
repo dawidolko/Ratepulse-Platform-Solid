@@ -1,6 +1,6 @@
 {
   "name": "ratepulse",
-  "version": "0.9.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "Ratepulse: exchange rates and gold with the story behind the numbers. NBP and ECB reference rates, SolidJS, Apache ECharts, fully static.",
   "type": "module",

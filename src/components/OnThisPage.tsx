@@ -7,7 +7,9 @@
  */
 
 import { For, Show, createSignal, onCleanup, onMount } from 'solid-js';
-import { t } from '../app-state.ts';
+import { route, t } from '../app-state.ts';
+
+const RESERVE = new Set(['currency', 'gold', 'history']);
 
 interface Section {
   id: string;
@@ -143,7 +145,12 @@ export function OnThisPage() {
   });
 
   return (
-    <Show when={sections().length > 1}>
+    <Show
+      when={sections().length > 1}
+      fallback={
+        RESERVE.has(route.page) ? <div class="sidebar sidebar--empty" aria-hidden="true" /> : null
+      }
+    >
       <nav aria-label={t('toc.label')}>
         <details
           class="sidebar toc"

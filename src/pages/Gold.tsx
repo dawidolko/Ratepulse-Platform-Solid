@@ -76,7 +76,7 @@ export function GoldPage() {
         <p class="lede">{t('gold.lede')}</p>
       </section>
 
-      <Show when={change()} fallback={<p class="state">{t('state.loading')}</p>}>
+      <Show when={change()} fallback={<p class="state state--gold-today">{t('state.loading')}</p>}>
         {(today) => (
           <section class="panel" aria-labelledby="gold-today">
             <h2 id="gold-today">
@@ -171,7 +171,10 @@ export function GoldPage() {
             onChange={setRange}
           />
         </div>
-        <Show when={chartData().length > 1} fallback={<p class="state">{t('state.loading')}</p>}>
+        <Show
+          when={chartData().length > 1}
+          fallback={<p class="state state--gold-chart">{t('state.loading')}</p>}
+        >
           <Chart
             series={[{ name: `${currency()} / ${unitLabel()}`, data: chartData() }]}
             label={t('gold.chartLabel', {

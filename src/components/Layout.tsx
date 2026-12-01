@@ -298,7 +298,7 @@ function scrollToTop(): void {
 function CurrencyAside() {
   const [nbp] = createResource(loadNbpRecent);
   return (
-    <Show when={nbp()}>
+    <Show when={nbp()} fallback={<div class="sidebar sidebar--empty" aria-hidden="true" />}>
       {(loaded) => (
         <CurrencySidebar
           codes={Object.keys(loaded().data.rates).sort()}

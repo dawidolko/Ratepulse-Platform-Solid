@@ -2113,3 +2113,33 @@ html {
     min-height: 1950px;
   }
 }
+
+.state--gold-today {
+  min-height: 520px;
+}
+
+.state--gold-chart {
+  min-height: 560px;
+}
+
+.state--currency {
+  min-height: 1700px;
+}
+
+@media (max-width: 860px) {
+  .state--gold-today {
+    min-height: 640px;
+  }
+
+  .state--gold-chart {
+    min-height: 660px;
+  }
+
+  .state--currency {
+    min-height: 2250px;
+  }
+}
+
+.sidebar--empty {
+  min-height: 50px;
+}

@@ -84,7 +84,7 @@ export function CurrencyPage() {
         <p class="lede">{t('currency.lede', { name: name() })}</p>
       </section>
 
-      <Show when={change()} fallback={<p class="state">{t('state.loading')}</p>}>
+      <Show when={change()} fallback={<p class="state state--currency">{t('state.loading')}</p>}>
         {(today) => (
           <>
             <section class="panel quote" aria-labelledby="quote-title">

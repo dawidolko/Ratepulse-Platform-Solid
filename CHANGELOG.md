@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.0-rc.1 (2026-12-02)
+
+- A hero over a photo of a Warsaw exchange office board with live EUR, USD, CHF and gold tiles (rate, change, 30-day sparkline, fixing date).
+- New home sections: biggest movers, gold band, how it works, data source status with a stale label, who it is for, questions, support card and a closing call to action.
+- Every inner page has an "On this page" list that follows the reader, a next-steps strip, and a drawer menu with focus trap on phones. The footer has a back-to-top button and the language switch.
+- Long tables are paginated (10, 25 or 50 rows) with the page kept in the address. Charts have visible zoom in, zoom out, reset and fullscreen buttons.
+- Short fade and slide animations, count-up on the hero figures and page transitions, all off with reduced motion.
+- English URLs in both languages (`/history/`, `/gold/`, `/trip/`, `/watch/`, `/data/`, `/support/`, `/accessibility/`, `/currency/eur/`); the old Polish paths redirect.
+- A strict Content-Security-Policy and referrer policy; photos credited on the data page and in `public/credits.json`.
+- Tests: layout suite (no overflow at six widths, drawer, pagination, redirects, crawl, hreflang) next to the unit, theme, interaction and axe suites.
+
+
+## 0.9.0 (2026-12-01)
+
+First public version, at ratepulse.dawidolko.pl, in Polish and English.
+
+- Today's rates with the change since the last fixing and the range of the last 30, 90 or 365 days, in any base currency.
+- A page for each NBP table A currency, with buy and sell rates where table C has them.
+- History charts since 2002 (NBP) and 1999 (ECB) with up to four currencies, each also as a table.
+- The gold price in PLN and EUR per gram and per troy ounce since 2013.
+- A trip calculator and a rate watch kept in the browser.
+- Light and dark themes, layouts down to 320 px and an accessibility panel.
+- Rates refreshed on working days from NBP and the ECB, and checked with the source on each visit.
+
 ## 0.1.0 (2026-11-30)
 
 - The plan: features, data sources with their terms, architecture, technology stack, design direction and roadmap.
