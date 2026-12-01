@@ -24,10 +24,10 @@ Any base currency can be chosen. NBP covers the złoty in depth and the ECB refe
 
 ## 📡 Data Sources
 
-| Source | What it gives | Access | Terms |
-| ------ | ------------- | ------ | ----- |
-| NBP API | PLN exchange rates (tables A, B, C) and gold prices | Public, no key | Public information |
-| Frankfurter (ECB reference rates) | Euro reference rates for about thirty currencies | Public, no key | ECB data, attribution |
+| Source                            | What it gives                                       | Access         | Terms                 |
+| --------------------------------- | --------------------------------------------------- | -------------- | --------------------- |
+| NBP API                           | PLN exchange rates (tables A, B, C) and gold prices | Public, no key | Public information    |
+| Frankfurter (ECB reference rates) | Euro reference rates for about thirty currencies    | Public, no key | ECB data, attribution |
 
 Data refresh: **daily, after each fixing**. Every screen names its source and the time of the last update. The terms of each source are checked again before launch.
 
@@ -37,12 +37,12 @@ A daily job extends the history in `data/`; today's rates are fetched in the bro
 
 ## 🛠️ Technology Stack
 
-| Area | Choice |
-| ---- | ------ |
-| Framework | SolidJS with Vite, TypeScript |
-| Charts | Apache ECharts |
+| Area      | Choice                                    |
+| --------- | ----------------------------------------- |
+| Framework | SolidJS with Vite, TypeScript             |
+| Charts    | Apache ECharts                            |
 | Data jobs | Node 24 scripts, scheduled GitHub Actions |
-| Hosting | GitHub Pages |
+| Hosting   | GitHub Pages                              |
 
 ## 🎨 Design
 

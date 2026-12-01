@@ -2,10 +2,10 @@
 
 Checked on 2026-11-30. Each source is checked again before v1.0.0: the endpoint, the rate limits, the terms and the attribution text.
 
-| Source | What it gives | Access | Terms |
-| ------ | ------------- | ------ | ----- |
-| NBP API | PLN exchange rates (tables A, B, C) and gold prices | Public, no key | Public information |
-| Frankfurter (ECB reference rates) | Euro reference rates for about thirty currencies | Public, no key | ECB data, attribution |
+| Source                            | What it gives                                       | Access         | Terms                 |
+| --------------------------------- | --------------------------------------------------- | -------------- | --------------------- |
+| NBP API                           | PLN exchange rates (tables A, B, C) and gold prices | Public, no key | Public information    |
+| Frankfurter (ECB reference rates) | Euro reference rates for about thirty currencies    | Public, no key | ECB data, attribution |
 
 Refresh: daily, after each fixing.
 

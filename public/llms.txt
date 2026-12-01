@@ -1,0 +1,26 @@
+# Ratepulse
+
+> Exchange rates and the price of gold with their history, in Polish and English. Polish złoty rates and the gold price come from the National Bank of Poland (NBP); rates for other base currencies are euro reference rates of the European Central Bank, served by Frankfurter. Free, with no ads and no tracking.
+
+The figures are reference rates for information. A bank or an exchange office applies its own rates. Cite the publisher of a rate (NBP or the ECB) together with its fixing date.
+
+## Pages (Polish at the root, English under /en/)
+
+- [Exchange rates today](https://ratepulse.dawidolko.pl/en/): each rate with the change since the last fixing and its place in the last 30, 90 or 365 days
+- [Rate history](https://ratepulse.dawidolko.pl/en/history/): charts since the first published fixing, up to four currencies
+- [Gold](https://ratepulse.dawidolko.pl/en/gold/): the NBP gold price
+- [Trip calculator](https://ratepulse.dawidolko.pl/en/trip/): a budget converted today and a year ago
+- [Rate watch](https://ratepulse.dawidolko.pl/en/watch/): levels kept in the reader's own browser
+- [About the data](https://ratepulse.dawidolko.pl/en/data/): sources, schedule, terms and downloads
+- One page per NBP table A currency, for example [EUR](https://ratepulse.dawidolko.pl/en/currency/eur/) and [USD](https://ratepulse.dawidolko.pl/en/currency/usd/)
+
+## Data snapshots (JSON)
+
+- https://ratepulse.dawidolko.pl/data/meta.json: coverage and fetch time of each source
+- https://ratepulse.dawidolko.pl/data/nbp/a-recent.json: recent NBP table A mid rates
+- https://ratepulse.dawidolko.pl/data/nbp/gold.json: NBP gold price history
+- https://ratepulse.dawidolko.pl/data/ecb/recent.json: recent ECB reference rates
+
+## Source code
+
+- https://github.com/dawidolko/Ratepulse-Platform-Solid
