@@ -1,0 +1,12 @@
+[
+  {
+    "table": "A",
+    "no": "233/A/NBP/2026",
+    "effectiveDate": "2026-12-01",
+    "rates": [
+      { "currency": "dolar amerykański", "code": "USD", "mid": 4.0779 },
+      { "currency": "euro", "code": "EUR", "mid": 4.4522 },
+      { "currency": "forint (Węgry)", "code": "HUF", "mid": 0.012084 }
+    ]
+  }
+]

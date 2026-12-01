@@ -1,0 +1,12 @@
+[
+  {
+    "table": "C",
+    "no": "233/C/NBP/2026",
+    "tradingDate": "2026-11-30",
+    "effectiveDate": "2026-12-01",
+    "rates": [
+      { "currency": "dolar amerykański", "code": "USD", "bid": 4.0643, "ask": 4.1465 },
+      { "currency": "euro", "code": "EUR", "bid": 4.4113, "ask": 4.5005 }
+    ]
+  }
+]

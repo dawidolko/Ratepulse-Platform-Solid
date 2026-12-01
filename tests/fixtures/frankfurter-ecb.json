@@ -1,0 +1,6 @@
+[
+  { "date": "2026-12-01", "base": "EUR", "quote": "EUR", "rate": 1.0 },
+  { "date": "2026-12-01", "base": "EUR", "quote": "PLN", "rate": 4.4425 },
+  { "date": "2026-12-01", "base": "EUR", "quote": "USD", "rate": 1.0907 },
+  { "date": "2026-11-30", "base": "EUR", "quote": "USD", "rate": 1.0881 }
+]
