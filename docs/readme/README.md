@@ -1,3 +1,3 @@
 # docs/readme
 
-The banner (`banner.webp`) and the screenshots used in the main README, added at v1.0.0.
+`banner.webp` for the main README, drawn by `npm run brand:assets`. The screenshots are in `../screenshots/`, taken by `npm run screenshots`.

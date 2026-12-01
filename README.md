@@ -1,91 +1,157 @@
+<p align="center">
+  <a href="https://ratepulse.dawidolko.pl/en/"><img src="docs/readme/banner.webp" alt="Ratepulse: currencies and gold, with the story behind the numbers" width="100%"></a>
+</p>
+
 # Ratepulse
 
 > 💱 **Currencies and gold, with the story behind the numbers**
 
-Ratepulse shows exchange rates and the price of gold the way people use them: is today a good day to buy euros, how far has the dollar moved this year, what does a week in Croatia cost in złoty now compared with last summer. Polish rates come from the National Bank of Poland, and reference rates for every other currency from the European Central Bank.
+**Ratepulse** shows exchange rates and the price of gold the way people use them: is today a good day to buy euros, how far has the dollar moved this year, what does your holiday budget buy now compared with last summer. Złoty rates come from the National Bank of Poland (NBP), and rates for other base currencies from the euro reference rates of the European Central Bank (ECB). It is published in Polish and English, fully static, with no accounts, no ads and no tracking.
 
-![Status](https://img.shields.io/badge/status-planning-orange) ![Version](https://img.shields.io/badge/version-0.1.0-blue) ![SolidJS](https://img.shields.io/badge/SolidJS-2f3b52) ![Apache ECharts](https://img.shields.io/badge/Apache_ECharts-2f3b52) ![License](https://img.shields.io/badge/License-MIT-green)
+**Live:** [ratepulse.dawidolko.pl](https://ratepulse.dawidolko.pl) (Polish) · [ratepulse.dawidolko.pl/en/](https://ratepulse.dawidolko.pl/en/) (English)
 
-**Status:** planning. This release (v0.1.0) holds the plan, the structure and the data sources; the application is built in the next releases. Planned address: [ratepulse.dawidolko.pl](https://ratepulse.dawidolko.pl).
+[![Deploy](https://github.com/dawidolko/Ratepulse-Platform-Solid/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Ratepulse-Platform-Solid/actions/workflows/deploy.yml)
+[![Update data](https://github.com/dawidolko/Ratepulse-Platform-Solid/actions/workflows/update-data.yml/badge.svg)](https://github.com/dawidolko/Ratepulse-Platform-Solid/actions/workflows/update-data.yml)
+![SolidJS](https://img.shields.io/badge/SolidJS-1.9-2c4f7c?logo=solid&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Apache ECharts](https://img.shields.io/badge/Apache%20ECharts-6-aa344d?logo=apacheecharts&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
-## 🎯 Planned Features
+## 🎯 Key Features
 
-- **Today in context**: each rate with its position in the last 30, 90 and 365 days
-- **History** back to the first published rate, with zoom and comparison of several currencies
-- **Gold** in PLN and EUR per gram and per ounce
-- **Trip calculator**: a budget in your currency, converted with today's rate and with last year's
-- **Rate watch**: highlight a currency in the browser when it crosses a level you set
+- **Today in context**: every rate with its change since the last fixing and its place in the range of the last 30, 90 or 365 days
+- **Any base currency**: the złoty on NBP table A, other bases as cross rates from the ECB euro rates; NBP table B adds weekly rates of other currencies
+- **A page per currency**: history, ranges, and for table C currencies the NBP buy and sell rates with the spread
+- **History** from 2002 (NBP) and 1999 (ECB): up to four currencies, as a rate or as a change in percent, kept in the address so a chart can be shared
+- **Gold** in PLN and EUR per gram and per troy ounce, since 2013
+- **Trip calculator**: a budget or a price abroad at today's rate and at the rate of a month, half a year, a year or two years ago
+- **Rate watch**: levels you set are highlighted when a rate crosses them; they stay in your browser
+- **Data you can check**: every screen names its source and fixing date and says whether it was confirmed with the source during your visit
 
-## 🌍 Poland First, Then Everywhere
+## 🖼️ Screenshots
 
-Any base currency can be chosen. NBP covers the złoty in depth and the ECB reference rates cover more than thirty currencies, so the site works for users outside Poland as well.
+| Today, dark                                                                 | Today, light                                                                  |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Exchange rates today in the dark theme](docs/screenshots/today-dark.webp) | ![Exchange rates today in the light theme](docs/screenshots/today-light.webp) |
 
-## 📡 Data Sources
+| History                                                                                 | One currency                                                                                  |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| ![Rate history of three currencies over five years](docs/screenshots/history-dark.webp) | ![The euro page with ranges and NBP buy and sell rates](docs/screenshots/currency-light.webp) |
 
-| Source                            | What it gives                                       | Access         | Terms                 |
-| --------------------------------- | --------------------------------------------------- | -------------- | --------------------- |
-| NBP API                           | PLN exchange rates (tables A, B, C) and gold prices | Public, no key | Public information    |
-| Frankfurter (ECB reference rates) | Euro reference rates for about thirty currencies    | Public, no key | ECB data, attribution |
+| Gold                                                                       | Trip calculator                                                                      |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| ![Gold price per gram and per troy ounce](docs/screenshots/gold-dark.webp) | ![Trip calculator comparing today with a year ago](docs/screenshots/trip-light.webp) |
 
-Data refresh: **daily, after each fixing**. Every screen names its source and the time of the last update. The terms of each source are checked again before launch.
+| Rate watch                                      | About the data                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Rate watch](docs/screenshots/watch-dark.webp) | ![About the data with the section list](docs/screenshots/data-light.webp) |
 
-## 🏗️ Architecture
-
-A daily job extends the history in `data/`; today's rates are fetched in the browser directly, since both sources allow it. Everything else runs on the device.
-
-## 🛠️ Technology Stack
-
-| Area      | Choice                                    |
-| --------- | ----------------------------------------- |
-| Framework | SolidJS with Vite, TypeScript             |
-| Charts    | Apache ECharts                            |
-| Data jobs | Node 24 scripts, scheduled GitHub Actions |
-| Hosting   | GitHub Pages                              |
+<p align="center">
+  <img src="docs/screenshots/mobile-dark.webp" alt="Exchange rates on a phone, dark theme, in Polish" width="260">
+  <img src="docs/screenshots/mobile-light.webp" alt="Trip calculator on a phone, light theme, in Polish" width="260">
+</p>
 
 ## 🎨 Design
 
-A trading terminal made friendly: a dark grid, a pulse line that beats with the latest change, green and red tickers and big, readable numbers.
+A trading terminal made friendly: a faint grid like oscilloscope glass in the dark theme and chart paper in the light one, a hero over a photo of a Warsaw exchange office board with live tiles and sparklines, and big numbers set in [Recursive](https://www.recursive.design/), self-hosted. Rises and falls always carry an arrow and a sign as well as a colour. Inner pages share one frame: an "On this page" list that follows the reader, paginated tables whose page is kept in the address, visible zoom, reset and fullscreen buttons on every chart, and a next-steps strip. Motion is short and uses only transform and opacity; it is off with reduced motion.
+
+Photos are public domain or CC0 and are credited in `public/credits.json` and on the data page. URLs are English in both languages (`/history/`, `/en/history/`); the old Polish paths (`/historia/`, `/waluta/eur/` and so on) redirect through generated static pages.
+
+## 🛠️ Technology Stack
+
+| Area      | Choice                                                        |
+| --------- | ------------------------------------------------------------- |
+| Framework | SolidJS with Vite, TypeScript                                 |
+| Charts    | Apache ECharts, loaded only where a chart is drawn            |
+| Pages     | A prerender script writes one HTML file per page and language |
+| Data jobs | Node 24 scripts, run by scheduled GitHub Actions              |
+| Quality   | ESLint, Prettier, Vitest, Playwright, axe                     |
+| Hosting   | GitHub Pages                                                  |
+
+## 🚀 Getting Started
+
+You need Node.js 24 or newer. No API key is required.
+
+```bash
+git clone https://github.com/dawidolko/Ratepulse-Platform-Solid.git
+cd Ratepulse-Platform-Solid
+npm ci
+npm run dev
+```
+
+| Command                | What it does                                                |
+| ---------------------- | ----------------------------------------------------------- |
+| `npm run build`        | Builds the app and prerenders every page into `dist/`       |
+| `npm run serve`        | Serves `dist/` on port 4173                                 |
+| `npm run fetch`        | Refreshes the snapshots in `data/` from NBP and Frankfurter |
+| `npm run verify`       | Secret scan, typecheck, lint, format check and build        |
+| `npm run check`        | `verify` plus the unit and browser tests                    |
+| `npm run screenshots`  | Retakes the screenshots from a running `npm run serve`      |
+| `npm run brand:assets` | Redraws the icons, the sharing image and the banner         |
+
+The browser tests need Chromium once: `npx playwright install chromium`.
+
+## 📡 Data Sources
+
+| Source                                                | What it gives                         | Access         |
+| ----------------------------------------------------- | ------------------------------------- | -------------- |
+| [NBP Web API](https://api.nbp.pl/)                    | Tables A, B and C, and the gold price | Public, no key |
+| [Frankfurter](https://frankfurter.dev/), ECB provider | ECB euro reference rates              | Public, no key |
+
+A job runs on working days after the ECB fixing and commits the new snapshot to `data/`, which starts a deploy. Each visit also asks both sources for the latest fixing directly; if that fails, the page shows the snapshot and says so. See [.docs/data-sources.md](.docs/data-sources.md) for terms and limits.
+
+The rates are reference rates for information. A bank or an exchange office applies its own rates, and nothing here is financial advice.
+
+## ♿ Accessibility
+
+The target is WCAG 2.2 level AA in both themes: landmarks, one `h1` per page, a skip link, visible focus, full keyboard use, a data table for every chart, reflow down to 320 px and reduced motion. An accessibility panel on every page adds text size, contrast, font and motion preferences. The panel does not by itself make a site compliant, and automated tests find only part of the problems. No screen reader pass has been done yet. The [accessibility statement](https://ratepulse.dawidolko.pl/en/accessibility/) lists the known limits.
+
+## 🧪 Testing
+
+| Suite                        | What it covers                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tests/unit/`                | Rate statistics, conversions, routes, language files and the job parsers                                                                               |
+| `tests/theme.spec.mjs`       | System preference, the toggle, and the choice across pages and languages                                                                               |
+| `tests/interaction.spec.mjs` | The board, history controls, trip calculator, rate watch, phone menu and reflow                                                                        |
+| `tests/layout.spec.mjs`      | No overflow at six widths in both themes, the drawer menu, section list, pagination in the address, old-path redirects and a crawl with hreflang pairs |
+| `tests/a11y.spec.mjs`        | axe (WCAG A and AA) on 19 pages in both themes, and three pages at 360 px                                                                              |
+
+The browser suites block the live API calls, so they run on the committed snapshot. The deploy workflow runs all of them before publishing.
 
 ## 📁 Project Structure
 
 ```
 Ratepulse-Platform-Solid/
-├── .docs/                 Architecture, data sources and roadmap notes
-├── .github/FUNDING.yml    GitHub Sponsors button
-├── data/                  Snapshots written by the fetch jobs (JSON), committed
-├── docs/readme/           Banner and screenshots for this README
+├── .docs/                 Architecture, data sources, roadmap and the work list
+├── .github/               Deploy and data workflows, the Sponsors button
+├── .tools/scripts/        Secret scan, static server, screenshots, brand assets
+├── data/                  Snapshots written by the fetch jobs, committed
+├── docs/                  README banner and screenshots
 ├── lang/                  pl.json and en.json, every visible string
-├── public/                Static files served as they are
-├── scripts/fetch/         One job per data source, run on a schedule
+├── public/                Icons, sharing image, llms.txt and the accessibility panel
+├── scripts/build/         Prerender, sitemap and robots.txt
+├── scripts/fetch/         One job per data source
 ├── src/                   The application
-├── .env.example           Names of the keys the jobs need (values never in git)
-├── AGENTS.md              Rules for coding agents working in this repository
-├── CHANGELOG.md
-├── CNAME                  ratepulse.dawidolko.pl
-└── LICENSE
+└── tests/                 Unit and browser tests
 ```
 
-## 🗺️ Roadmap
+## 🚢 Deployment
 
-- [x] **v0.1.0**: plan, data sources, structure
-- [ ] **v0.2.0**: data jobs and the first snapshots in `data/`
-- [ ] **v0.3.0**: the main screens in Polish and English
-- [ ] **v0.4.0**: accessibility pass, tests, SEO
-- [ ] **v1.0.0**: public launch at [ratepulse.dawidolko.pl](https://ratepulse.dawidolko.pl)
+A push to `main` runs [deploy.yml](.github/workflows/deploy.yml): secret scan, typecheck, lint, format check, unit tests, build and browser tests, then GitHub Pages with the domain `ratepulse.dawidolko.pl`.
 
 ## 🔗 Related Projects
 
-- **[Citymatch](https://citymatch.dawidolko.pl)**: find the city that fits your life
+- **[ZbudujKompa](https://github.com/dawidolko/ZbudujKompa)**: build your PC without guessing
 
 ## 💖 Support
 
-Ratepulse will be free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
+Ratepulse is free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
 
 ## 📄 License
 
-MIT, see [LICENSE](LICENSE). The data belongs to its sources and is used under their terms listed above.
+MIT, see [LICENSE](LICENSE). The data belongs to its publishers and is used under their terms. Recursive is under the SIL Open Font License ([OFL.txt](src/fonts/OFL.txt)).
 
 ## 👨‍💻 Author
 

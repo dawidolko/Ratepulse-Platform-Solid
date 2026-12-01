@@ -18,7 +18,9 @@ function slug(text: string): string {
   return (
     text
       .toLowerCase()
+      .replace(/ł/g, 'l')
       .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || 'section'
   );
@@ -147,6 +149,7 @@ export function OnThisPage() {
           class="sidebar toc"
           ref={(element) => {
             panel = element;
+            sync();
           }}
         >
           <summary>{t('toc.title')}</summary>

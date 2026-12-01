@@ -32,6 +32,7 @@ export function CurrencySidebar(props: {
         class="sidebar"
         ref={(element) => {
           panel = element;
+          sync();
         }}
       >
         <summary>{t('sidebar.title')}</summary>

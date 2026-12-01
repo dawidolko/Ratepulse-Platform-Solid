@@ -28,6 +28,8 @@ const SHOTS = [
   { name: 'currency-light', path: '/en/currency/eur/', theme: 'light', viewport: DESKTOP },
   { name: 'gold-dark', path: '/en/gold/', theme: 'dark', viewport: DESKTOP },
   { name: 'trip-light', path: '/en/trip/', theme: 'light', viewport: DESKTOP },
+  { name: 'data-light', path: '/en/data/', theme: 'light', viewport: DESKTOP },
+  { name: 'watch-dark', path: '/en/watch/', theme: 'dark', viewport: DESKTOP },
   { name: 'mobile-dark', path: '/', theme: 'dark', viewport: PHONE },
   { name: 'mobile-light', path: '/trip/', theme: 'light', viewport: PHONE },
 ];
