@@ -328,7 +328,7 @@ export function Layout(props: { children: JSX.Element }) {
                   <CurrencyAside />
                 </Show>
               </aside>
-              <div class="with-sidebar__main">
+              <div class={`with-sidebar__main page-${route.page}`}>
                 {props.children}
                 <NextSteps />
               </div>

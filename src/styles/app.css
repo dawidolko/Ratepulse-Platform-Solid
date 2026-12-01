@@ -1353,7 +1353,7 @@ input:hover {
 }
 
 .tile {
-  min-height: 148px;
+  height: 200px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
@@ -2085,5 +2085,31 @@ html {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+.page-gold {
+  min-height: 1600px;
+}
+
+.page-currency {
+  min-height: 1850px;
+}
+
+.page-history {
+  min-height: 1500px;
+}
+
+@media (max-width: 860px) {
+  .page-gold {
+    min-height: 2200px;
+  }
+
+  .page-currency {
+    min-height: 2600px;
+  }
+
+  .page-history {
+    min-height: 1950px;
   }
 }
