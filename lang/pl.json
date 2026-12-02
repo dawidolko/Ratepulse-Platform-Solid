@@ -359,5 +359,11 @@
   "chart.zoomIn": "Przybliż",
   "chart.zoomOut": "Oddal",
   "chart.reset": "Resetuj",
-  "chart.fullscreen": "Pełny ekran"
+  "chart.fullscreen": "Pełny ekran",
+  "data.creditsOriginal": "Tytuł w oryginale",
+  "home.sliderTitle": "Wszystkie kursy w jednym pasku",
+  "home.sliderText": "{count} walut z tabeli A NBP, od największej zmiany. Przewijaj strzałkami, palcem albo klawiszami.",
+  "home.sliderLabel": "Kursy walut, przewijana lista",
+  "carousel.prev": "Poprzednie",
+  "carousel.next": "Następne"
 }

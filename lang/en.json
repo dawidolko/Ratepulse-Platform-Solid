@@ -359,5 +359,11 @@
   "chart.zoomIn": "Zoom in",
   "chart.zoomOut": "Zoom out",
   "chart.reset": "Reset",
-  "chart.fullscreen": "Fullscreen"
+  "chart.fullscreen": "Fullscreen",
+  "data.creditsOriginal": "Original title",
+  "home.sliderTitle": "Every rate in one strip",
+  "home.sliderText": "{count} currencies from NBP table A, biggest move first. Scroll with the arrows, a swipe or the keyboard.",
+  "home.sliderLabel": "Exchange rates, scrollable list",
+  "carousel.prev": "Previous",
+  "carousel.next": "Next"
 }

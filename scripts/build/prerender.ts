@@ -141,11 +141,14 @@ function websiteLd(lang: Lang): object[] {
 }
 
 const NBP_ORG = { '@type': 'Organization', name: 'Narodowy Bank Polski', url: 'https://nbp.pl' };
-const ECB_ORG = {
-  '@type': 'Organization',
-  name: 'European Central Bank',
-  url: 'https://www.ecb.europa.eu',
+const ECB_NAME: Record<Lang, string> = {
+  pl: 'Europejski Bank Centralny',
+  en: 'European Central Bank',
 };
+
+function ecbOrg(lang: Lang): object {
+  return { '@type': 'Organization', name: ECB_NAME[lang], url: 'https://www.ecb.europa.eu' };
+}
 
 function datasetLd(
   name: string,
@@ -346,7 +349,7 @@ async function main(): Promise<void> {
               `${SITE_URL}${PATHS.history[lang]}`,
               'data/ecb/USD.json',
               ecbUsd,
-              ECB_ORG,
+              ecbOrg(lang),
             ),
           ];
         }

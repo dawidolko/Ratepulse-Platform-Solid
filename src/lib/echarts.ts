@@ -1,7 +1,8 @@
 /**
  * The tree-shaken ECharts build: line charts with a grid, tooltip, legend,
  * zoom and the ARIA description module, drawn on canvas. Imported lazily, so
- * the home page never downloads it.
+ * the home page never downloads it. The Polish locale gives the time axis and
+ * the built-in labels Polish month and weekday names on the Polish pages.
  */
 
 import { LineChart } from 'echarts/charts';
@@ -12,7 +13,8 @@ import {
   LegendComponent,
   TooltipComponent,
 } from 'echarts/components';
-import { init, use } from 'echarts/core';
+import { init, registerLocale, use } from 'echarts/core';
+import langPL from 'echarts/i18n/langPL-obj.js';
 import { CanvasRenderer } from 'echarts/renderers';
 
 use([
@@ -24,5 +26,7 @@ use([
   AriaComponent,
   CanvasRenderer,
 ]);
+
+registerLocale('PL', langPL);
 
 export { init };

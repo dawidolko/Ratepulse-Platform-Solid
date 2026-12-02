@@ -7,7 +7,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Currency_exchange.jpg",
       "license": "Public domain",
       "country": "Poland",
-      "note": "Cropped to the rate board."
+      "note": "Cropped to the rate board.",
+      "pl": {
+        "title": "Kantor (tablica kursów i wzory banknotów w kantorze w Warszawie)",
+        "license": "domena publiczna",
+        "country": "Polska",
+        "note": "Przycięte do tablicy kursów."
+      }
     },
     {
       "file": "img/bars-*",
@@ -16,7 +22,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Gold_Ingots_on_white_background.jpg",
       "license": "Public domain",
       "country": "Not stated",
-      "note": "White background made transparent."
+      "note": "White background made transparent.",
+      "pl": {
+        "title": "Sztabki złota na białym tle (dwie sztabki)",
+        "license": "domena publiczna",
+        "country": "nie podano",
+        "note": "Białe tło zamienione na przezroczyste."
+      }
     },
     {
       "file": "img/coin-*",
@@ -25,7 +37,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Muzeum_Narodowe_w_Krakowie_1_zloty_15_kpiejek_1834_NG_rewers.jpg",
       "license": "CC0 1.0",
       "country": "Poland",
-      "note": "Cropped to a square."
+      "note": "Cropped to a square.",
+      "pl": {
+        "title": "1 złoty 15 kopiejek, 1834 (rewers), srebrna moneta",
+        "license": "CC0 1.0",
+        "country": "Polska",
+        "note": "Przycięte do kwadratu."
+      }
     }
   ]
 }

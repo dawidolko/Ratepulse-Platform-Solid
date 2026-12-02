@@ -72,6 +72,12 @@ export function Chart(props: ChartProps) {
         type: 'time',
         axisLine: { lineStyle: { color: line } },
         axisLabel: { color: ink, hideOverlap: true },
+        axisPointer: {
+          label: {
+            formatter: (params: { value: unknown }) =>
+              formatDate(lang, new Date(Number(params.value)).toISOString().slice(0, 10)),
+          },
+        },
         splitLine: { show: false },
       },
       yAxis: {
@@ -112,7 +118,10 @@ export function Chart(props: ChartProps) {
     if (!container) {
       return;
     }
-    chart = init(container, undefined, { renderer: 'canvas' });
+    chart = init(container, undefined, {
+      renderer: 'canvas',
+      locale: lang === 'pl' ? 'PL' : 'EN',
+    });
     chart.setOption(option(), true);
     resizeObserver = new ResizeObserver(() => chart?.resize());
     resizeObserver.observe(container);

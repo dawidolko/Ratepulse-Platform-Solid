@@ -45,6 +45,7 @@ interface Credit {
   license: string;
   country: string;
   note: string;
+  pl?: { title: string; license: string; country: string; note: string };
 }
 
 async function loadCredits(): Promise<Credit[]> {
@@ -61,20 +62,32 @@ function ImageCredits() {
       <p>{t('data.creditsText')}</p>
       <ul class="plain-list">
         <For each={credits()}>
-          {(credit) => (
-            <li>
-              <a href={credit.source} rel="noopener noreferrer">
-                {credit.title}
-              </a>
-              {'. '}
-              {t('data.creditsLine', {
-                author: credit.author,
-                license: credit.license,
-                country: credit.country,
-              })}{' '}
-              {credit.note}
-            </li>
-          )}
+          {(credit) => {
+            const local = lang === 'pl' && credit.pl ? credit.pl : credit;
+            return (
+              <li>
+                <a href={credit.source} rel="noopener noreferrer">
+                  {local.title}
+                </a>
+                {'. '}
+                {t('data.creditsLine', {
+                  author: credit.author,
+                  license: local.license,
+                  country: local.country,
+                })}{' '}
+                {local.note}
+                <Show when={lang === 'pl' && credit.pl}>
+                  {' '}
+                  <span class="credit-original">
+                    {t('data.creditsOriginal')}: <span lang="en">{credit.title}</span>{' '}
+                    <span class="lang-badge" lang="en">
+                      EN
+                    </span>
+                  </span>
+                </Show>
+              </li>
+            );
+          }}
         </For>
       </ul>
     </>
@@ -85,8 +98,10 @@ export function DataPage() {
   const [meta] = createResource(loadMeta);
   return (
     <article class="prose">
-      <h1 id="page-title">{t('data.title')}</h1>
-      <p class="lede">{t('data.lede')}</p>
+      <header class="page-head">
+        <h1 id="page-title">{t('data.title')}</h1>
+        <p class="lede">{t('data.lede')}</p>
+      </header>
 
       <h2>{t('data.sourcesTitle')}</h2>
       <div class="table-scroll" tabindex="0" role="region" aria-label={t('data.sourcesTitle')}>
@@ -170,8 +185,10 @@ export function DataPage() {
 export function SupportPage() {
   return (
     <article class="prose">
-      <h1 id="page-title">{t('support.title')}</h1>
-      <p class="lede">{t('support.lede')}</p>
+      <header class="page-head">
+        <h1 id="page-title">{t('support.title')}</h1>
+        <p class="lede">{t('support.lede')}</p>
+      </header>
       <Paragraphs prefix="support" count={2} />
       <div class="support-actions">
         <a class="button button--primary" href={SPONSORS_URL} rel="noopener noreferrer">
@@ -199,8 +216,10 @@ export function SupportPage() {
 export function AccessibilityPage() {
   return (
     <article class="prose">
-      <h1 id="page-title">{t('a11y.title')}</h1>
-      <p class="lede">{t('a11y.lede')}</p>
+      <header class="page-head">
+        <h1 id="page-title">{t('a11y.title')}</h1>
+        <p class="lede">{t('a11y.lede')}</p>
+      </header>
       <h2>{t('a11y.doneTitle')}</h2>
       <ul class="plain-list plain-list--bullets">
         <For each={[1, 2, 3, 4, 5, 6]}>{(index) => <li>{t(`a11y.done.${index}`)}</li>}</For>
@@ -226,8 +245,10 @@ export function AccessibilityPage() {
 export function NotFoundPage() {
   return (
     <article class="prose">
-      <h1 id="page-title">{t('notFound.title')}</h1>
-      <p class="lede">{t('notFound.text')}</p>
+      <header class="page-head">
+        <h1 id="page-title">{t('notFound.title')}</h1>
+        <p class="lede">{t('notFound.text')}</p>
+      </header>
       <p>
         <a class="button button--primary" href={PATHS.today[lang]}>
           {t('notFound.home')}
