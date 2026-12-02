@@ -128,6 +128,14 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+export function ChevronIcon(props: IconProps & { direction: 'left' | 'right' }) {
+  return (
+    <Svg {...props}>
+      <path d={props.direction === 'left' ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5'} />
+    </Svg>
+  );
+}
+
 export function MinusIcon(props: IconProps) {
   return (
     <Svg {...props}>

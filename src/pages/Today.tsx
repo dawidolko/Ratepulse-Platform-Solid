@@ -17,6 +17,7 @@ import {
   Hero,
   HowItWorks,
   Movers,
+  RateSlider,
   SourceStatus,
   SupportCard,
 } from '../components/Landing.tsx';
@@ -357,6 +358,7 @@ export function TodayPage() {
           )}
         </Show>
       </div>
+      <RateSlider nbp={nbp()?.data} />
       <Movers nbp={nbp()?.data} />
       <GoldBand gold={gold()} />
       <HowItWorks />

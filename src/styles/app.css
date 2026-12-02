@@ -420,7 +420,74 @@ code,
 }
 
 .page-head {
-  margin-bottom: 1.5rem;
+  --ink: #eef5f0;
+  --ink-soft: #c5d4ce;
+  --focus: #ffc94d;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid #34535a;
+  border-radius: var(--radius);
+  background: #0a1315;
+  color: var(--ink);
+}
+
+.page-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 19, 21, 0.96) 0%,
+      rgba(8, 19, 21, 0.86) 55%,
+      rgba(8, 19, 21, 0.62) 100%
+    ),
+    image-set(
+        url('/img/hero-480.avif') type('image/avif'),
+        url('/img/hero-480.webp') type('image/webp')
+      )
+      70% 40% / cover no-repeat;
+}
+
+.page-head::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #4fd893, #ffc94d, #ff9a8c);
+}
+
+@media (min-width: 720px) {
+  .page-head::before {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(8, 19, 21, 0.96) 0%,
+        rgba(8, 19, 21, 0.84) 55%,
+        rgba(8, 19, 21, 0.5) 100%
+      ),
+      image-set(
+          url('/img/hero-960.avif') type('image/avif'),
+          url('/img/hero-960.webp') type('image/webp')
+        )
+        70% 40% / cover no-repeat;
+  }
+}
+
+.page-head h1 {
+  margin-top: 0;
+}
+
+.page-head .lede {
+  margin-bottom: 0;
+}
+
+.page-head a {
+  color: var(--ink);
 }
 
 .hero__pair {
@@ -2156,4 +2223,65 @@ html {
 
 .weekly--empty {
   height: 45px;
+}
+
+.carousel {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.carousel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.carousel__title {
+  min-width: 0;
+}
+
+.carousel__title h2 {
+  font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem);
+}
+
+.carousel__buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.carousel__button {
+  width: 44px;
+  padding: 0;
+}
+
+.carousel__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.carousel__track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  border-radius: var(--radius);
+}
+
+.tiles--slider {
+  display: flex;
+  gap: 0.85rem;
+  padding-bottom: 0.75rem;
+}
+
+.tiles--slider > .tile {
+  flex: 0 0 min(72%, 15rem);
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel__track {
+    scroll-behavior: smooth;
+  }
 }

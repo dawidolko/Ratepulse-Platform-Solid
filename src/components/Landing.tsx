@@ -20,6 +20,7 @@ import { latestChange, observations, shiftDate, sliceSince, windowContext } from
 import { PATHS, currencyPath } from '../routes.ts';
 import { Change, direction } from './Change.tsx';
 import { CountUp } from './CountUp.tsx';
+import { Carousel } from './Carousel.tsx';
 import { ArrowIcon, BellIcon, HeartIcon } from './Icons.tsx';
 import { Photo } from './Photo.tsx';
 import { RangeBar } from './RangeBar.tsx';
@@ -193,6 +194,48 @@ function moversOf(data: WideSnapshot): MoverRow[] {
     }
   }
   return rows;
+}
+
+export function RateSlider(props: { nbp: WideSnapshot | undefined }) {
+  const rows = createMemo(() =>
+    props.nbp ? moversOf(props.nbp).sort((a, b) => Math.abs(b.percent) - Math.abs(a.percent)) : [],
+  );
+  return (
+    <Show when={rows().length > 0}>
+      <section class="band band--slider" aria-labelledby="slider-title">
+        <div class="band__inner">
+          <Carousel
+            label={t('home.sliderLabel')}
+            prevLabel={t('carousel.prev')}
+            nextLabel={t('carousel.next')}
+            header={
+              <>
+                <h2 id="slider-title">{t('home.sliderTitle')}</h2>
+                <p class="muted">{t('home.sliderText', { count: rows().length })}</p>
+              </>
+            }
+          >
+            <ul class="tiles tiles--slider">
+              <For each={rows()}>
+                {(row) => (
+                  <Tile
+                    pair={`${row.code}/PLN`}
+                    name={row.name}
+                    value={row.value}
+                    format={(value) => formatRate(lang, value)}
+                    series={row.series}
+                    date={props.nbp?.last ?? ''}
+                    href={currencyPath(lang, row.code)}
+                    percent={row.percent}
+                  />
+                )}
+              </For>
+            </ul>
+          </Carousel>
+        </div>
+      </section>
+    </Show>
+  );
 }
 
 function MoverList(props: { title: string; rows: MoverRow[]; kind: 'up' | 'down' }) {
