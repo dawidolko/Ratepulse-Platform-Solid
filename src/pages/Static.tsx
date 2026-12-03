@@ -125,14 +125,14 @@ export function DataPage() {
                         {t(`data.dataset.${row.key}`)}
                       </a>
                     </th>
-                    <td>
+                    <td data-label={t('data.col.range')}>
                       <Show when={entry()} fallback={'–'}>
                         {(value) =>
                           `${formatDate(lang, value().first, 'short')} – ${formatDate(lang, value().last, 'short')}`
                         }
                       </Show>
                     </td>
-                    <td>
+                    <td data-label={t('data.col.latest')}>
                       <Show when={entry()} fallback={'–'}>
                         {(value) => (
                           <>

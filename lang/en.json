@@ -116,7 +116,7 @@
   "trip.mode": "I know",
   "trip.mode.budget": "my budget",
   "trip.mode.cost": "a price abroad",
-  "trip.home": "Your currency",
+  "trip.home": "You pay in",
   "trip.destination": "Where you are going",
   "trip.countries": "Countries",
   "trip.currencies": "All currencies",
@@ -365,5 +365,10 @@
   "home.sliderText": "{count} currencies from NBP table A, biggest move first. Scroll with the arrows, a swipe or the keyboard.",
   "home.sliderLabel": "Exchange rates, scrollable list",
   "carousel.prev": "Previous",
-  "carousel.next": "Next"
+  "carousel.next": "Next",
+  "header.base": "Your currency",
+  "header.baseHint": "The currency every page prices against",
+  "ticker.stamp": "NBP, table A, {date}",
+  "ticker.label": "NBP mid rates in złoty",
+  "ticker.loading": "Loading NBP rates…"
 }

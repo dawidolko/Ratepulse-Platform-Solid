@@ -1,24 +1,37 @@
 /**
- * The page frame: skip link, header with navigation, language switch and
- * theme toggle, the main landmark and the footer with sources, support links
- * and the time of the last data update.
+ * The page frame: skip link, header with navigation and one toolbar of
+ * equal cells (base currency, language, theme), the main landmark opened
+ * by the ticker, and the footer with sources, support links and the time of the
+ * last data update.
  */
 
 import type { JSX } from 'solid-js';
 import { For, Show, createResource, createSignal, onCleanup, onMount } from 'solid-js';
-import { lang, route, t } from '../app-state.ts';
+import { base, chooseBase, lang, route, t } from '../app-state.ts';
 import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config.ts';
-import { loadMeta, loadNbpRecent } from '../lib/data.ts';
+import { baseOptions } from '../lib/board.ts';
+import { currencyName } from '../lib/currencies.ts';
+import { loadEcbRecent, loadMeta, loadNbpRecent } from '../lib/data.ts';
 import { formatDate } from '../lib/format.ts';
 import { setTheme, theme } from '../lib/theme.ts';
 import { NAV_PAGES, PATHS, pathFor } from '../routes.ts';
 import type { StaticPage } from '../routes.ts';
 import type { Lang } from '../routes.ts';
-import { CloseIcon, HeartIcon, LogoMark, MenuIcon, MoonIcon, SunIcon, UpIcon } from './Icons.tsx';
+import {
+  ChevronIcon,
+  CloseIcon,
+  HeartIcon,
+  LogoMark,
+  MenuIcon,
+  MoonIcon,
+  SunIcon,
+  UpIcon,
+} from './Icons.tsx';
 import { CurrencySidebar } from './CurrencySidebar.tsx';
 import { isStale } from './Landing.tsx';
 import { NextSteps } from './NextSteps.tsx';
 import { OnThisPage } from './OnThisPage.tsx';
+import { Ticker } from './Ticker.tsx';
 
 const EXTRA_PAGES: StaticPage[] = ['data', 'accessibility', 'support'];
 
@@ -26,11 +39,41 @@ function otherLang(): Lang {
   return lang === 'pl' ? 'en' : 'pl';
 }
 
+function BaseSelect() {
+  const [ecb] = createResource(loadEcbRecent);
+  const codes = () => {
+    const list = baseOptions(ecb()?.data ?? null);
+    return list.includes(base()) ? list : [base(), ...list];
+  };
+  return (
+    <div class="tool tool--select" title={t('header.baseHint')}>
+      <span class="tool__value" aria-hidden="true">
+        {base()}
+      </span>
+      <ChevronIcon direction="down" size={14} class="tool__chevron" />
+      <select
+        id="header-base"
+        aria-label={t('header.base')}
+        value={base()}
+        onChange={(event) => chooseBase(event.currentTarget.value)}
+      >
+        <For each={codes()}>
+          {(code) => (
+            <option value={code} selected={code === base()}>
+              {code} {currencyName(lang, code)}
+            </option>
+          )}
+        </For>
+      </select>
+    </div>
+  );
+}
+
 function LanguageLink() {
   const target = otherLang();
   const href = `${pathFor(route, target)}${window.location.search}`;
   return (
-    <a class="header__tool" href={href} hreflang={target} lang={target}>
+    <a class="tool header__tool" href={href} hreflang={target} lang={target}>
       <span aria-hidden="true">{target.toUpperCase()}</span>
       <span class="visually-hidden">{t('header.language')}</span>
     </a>
@@ -42,7 +85,7 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      class="header__tool"
+      class="tool header__tool"
       aria-label={t(`header.theme.${next()}`)}
       onClick={() => setTheme(next())}
     >
@@ -129,18 +172,21 @@ function Header() {
           <NavLinks />
         </nav>
         <div class="header__tools">
-          <LanguageLink />
-          <ThemeToggle />
+          <div class="toolbar">
+            <BaseSelect />
+            <LanguageLink />
+            <ThemeToggle />
+          </div>
           <button
             id="menu-button"
             type="button"
-            class="header__tool header__menu"
+            class="tool header__menu"
             aria-expanded={open()}
             aria-controls="site-drawer"
             onClick={openDrawer}
           >
             <MenuIcon size={18} />
-            <span>{t('header.menu')}</span>
+            <span class="header__menu-label">{t('header.menu')}</span>
           </button>
         </div>
       </div>
@@ -161,7 +207,7 @@ function Header() {
               drawer = element;
             }}
           >
-            <button type="button" class="header__tool drawer__close" onClick={() => close(true)}>
+            <button type="button" class="tool drawer__close" onClick={() => close(true)}>
               <CloseIcon size={18} />
               <span>{t('header.close')}</span>
             </button>
@@ -318,6 +364,7 @@ export function Layout(props: { children: JSX.Element }) {
       </a>
       <Header />
       <main id="main" class="main" tabindex="-1">
+        <Ticker />
         <Show
           when={route.page === 'today'}
           fallback={

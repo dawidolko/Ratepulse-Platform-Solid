@@ -47,7 +47,7 @@ export function formatMoney(lang: Lang, value: number, code: string): string {
       .format(value)
       .replace('-', '−');
   } catch {
-    return `${formatNumber(lang, value)} ${code}`;
+    return `${formatNumber(lang, value)}\u00a0${code}`;
   }
 }
 

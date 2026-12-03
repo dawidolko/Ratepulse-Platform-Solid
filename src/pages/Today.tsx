@@ -7,7 +7,7 @@
  */
 
 import { For, Show, createMemo, createResource, createSignal } from 'solid-js';
-import { lang, rememberBase, storedBase, t } from '../app-state.ts';
+import { base, lang, t } from '../app-state.ts';
 import { Change, direction } from '../components/Change.tsx';
 import {
   Audience,
@@ -21,14 +21,13 @@ import {
   SourceStatus,
   SupportCard,
 } from '../components/Landing.tsx';
-import { CurrencySelect } from '../components/CurrencySelect.tsx';
 import { BellIcon } from '../components/Icons.tsx';
 import { Pager, createPager } from '../components/Pager.tsx';
 import { RangeBar } from '../components/RangeBar.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
 import { Sparkline } from '../components/Sparkline.tsx';
-import { NBP_BASE, baseOptions, buildBoard, sortRows } from '../lib/board.ts';
+import { NBP_BASE, buildBoard, sortRows } from '../lib/board.ts';
 import type { BoardRow } from '../lib/board.ts';
 import { currencyName } from '../lib/currencies.ts';
 import { loadEcbRecent, loadGold, loadMeta, loadNbpRecent, loadNbpWeekly } from '../lib/data.ts';
@@ -43,7 +42,6 @@ const PINNED = ['EUR', 'USD', 'CHF', 'GBP', 'PLN', 'CZK', 'NOK', 'SEK', 'DKK', '
 type WindowDays = 30 | 90 | 365;
 
 export function TodayPage() {
-  const [base, setBase] = createSignal(storedBase());
   const [days, setDays] = createSignal<WindowDays>(90);
   const [filter, setFilter] = createSignal('');
   const [nbp] = createResource(loadNbpRecent);
@@ -85,11 +83,6 @@ export function TodayPage() {
       .filter(({ watch, price }) => Number.isFinite(price) && isTriggered(watch, price));
   });
   const triggeredCodes = createMemo(() => new Set(triggered().map(({ watch }) => watch.code)));
-
-  const chooseBase = (code: string) => {
-    setBase(code);
-    rememberBase(code);
-  };
 
   const rowLink = (row: BoardRow) =>
     base() === NBP_BASE
@@ -133,13 +126,6 @@ export function TodayPage() {
           <div class="board__bar">
             <h2 id="board-title">{t('today.boardTitle', { base: base() })}</h2>
             <div class="controls">
-              <CurrencySelect
-                id="base"
-                label={t('today.base')}
-                codes={baseOptions(ecb()?.data ?? null)}
-                value={base()}
-                onChange={chooseBase}
-              />
               <Segmented
                 legend={t('today.window')}
                 options={[

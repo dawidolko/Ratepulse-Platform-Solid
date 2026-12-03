@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Your currency now lives in the header, next to the language and theme switches, as one even toolbar of 44 px cells; every page that prices against it follows the choice. The trip calculator's field is now "You pay in".
+- A rate ticker under the header on every page: the main currencies against the złoty from the latest NBP table A, each with its change, linking to the currency page.
+- A terminal look: Recursive in its linear sans for words and linear mono for every figure, amber as the one accent for controls and focus (green and coral only mean up and down), machined 3 px corners instead of pills.
+- Selects draw their own chevron with room around it; segmented choices are separate keys that wrap cleanly; the sources table stacks on phones; empty states are dashed slots.
+
 ## 1.0.0-rc.1 (2026-12-02)
 
 - A hero over a photo of a Warsaw exchange office board with live EUR, USD, CHF and gold tiles (rate, change, 30-day sparkline, fixing date).

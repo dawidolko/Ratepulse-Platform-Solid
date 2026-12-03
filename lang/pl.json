@@ -116,7 +116,7 @@
   "trip.mode": "Znam",
   "trip.mode.budget": "swój budżet",
   "trip.mode.cost": "cenę za granicą",
-  "trip.home": "Twoja waluta",
+  "trip.home": "Płacisz w walucie",
   "trip.destination": "Dokąd jedziesz",
   "trip.countries": "Kraje",
   "trip.currencies": "Wszystkie waluty",
@@ -365,5 +365,10 @@
   "home.sliderText": "{count} walut z tabeli A NBP, od największej zmiany. Przewijaj strzałkami, palcem albo klawiszami.",
   "home.sliderLabel": "Kursy walut, przewijana lista",
   "carousel.prev": "Poprzednie",
-  "carousel.next": "Następne"
+  "carousel.next": "Następne",
+  "header.base": "Twoja waluta",
+  "header.baseHint": "Waluta, w której liczone są kursy na wszystkich stronach",
+  "ticker.stamp": "NBP, tabela A, {date}",
+  "ticker.label": "Kursy średnie NBP w złotych",
+  "ticker.loading": "Wczytywanie kursów NBP…"
 }

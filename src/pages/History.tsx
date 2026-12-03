@@ -6,15 +6,14 @@
  * The selection is kept in the address, so a view can be shared.
  */
 
-import { For, Show, createEffect, createMemo, createResource, createSignal } from 'solid-js';
-import { lang, rememberBase, storedBase, t } from '../app-state.ts';
+import { For, Show, createEffect, createMemo, createResource, createSignal, on } from 'solid-js';
+import { base, lang, t } from '../app-state.ts';
 import { Chart } from '../components/Chart.tsx';
-import { CurrencySelect } from '../components/CurrencySelect.tsx';
 import { MonthlyTable } from '../components/MonthlyTable.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
 import { Change } from '../components/Change.tsx';
-import { NBP_BASE, baseOptions, crossSeries, fileToSeries } from '../lib/board.ts';
+import { NBP_BASE, crossSeries, fileToSeries } from '../lib/board.ts';
 import type { HistoryFile } from '../lib/board.ts';
 import { currencyName } from '../lib/currencies.ts';
 import { loadEcbRecent, loadHistory, loadNbpRecent } from '../lib/data.ts';
@@ -68,8 +67,7 @@ export async function loadSeries(
 }
 
 export function HistoryPage() {
-  const [base, setBase] = createSignal(storedBase());
-  const startCodes = initialCodes(storedBase());
+  const startCodes = initialCodes(base());
   const [codes, setCodes] = createSignal<string[]>(startCodes);
   const [range, setRange] = createSignal<RangeKey>(initialRange());
   const [mode, setMode] = createSignal<'rate' | 'change'>(
@@ -139,14 +137,17 @@ export function HistoryPage() {
   const format = (value: number) =>
     effectiveMode() === 'change' ? formatPercent(lang, value, 1) : formatRate(lang, value);
 
-  const chooseBase = (code: string) => {
-    setBase(code);
-    rememberBase(code);
-    setCodes((list) => {
-      const kept = list.filter((item) => item !== code);
-      return kept.length > 0 ? kept : [code === 'EUR' ? 'USD' : 'EUR'];
-    });
-  };
+  createEffect(
+    on(
+      base,
+      (code) =>
+        setCodes((list) => {
+          const kept = list.filter((item) => item !== code);
+          return kept.length > 0 ? kept : [code === 'EUR' ? 'USD' : 'EUR'];
+        }),
+      { defer: true },
+    ),
+  );
   const addCode = () => {
     const code = candidate();
     if (code && !codes().includes(code) && codes().length < MAX_CODES) {
@@ -190,13 +191,6 @@ export function HistoryPage() {
 
       <section class="panel" aria-label={t('history.controls')}>
         <div class="controls">
-          <CurrencySelect
-            id="history-base"
-            label={t('today.base')}
-            codes={baseOptions(ecb()?.data ?? null)}
-            value={base()}
-            onChange={chooseBase}
-          />
           <div class="field field--inline">
             <label for="history-add">{t('history.add')}</label>
             <div class="field__row">

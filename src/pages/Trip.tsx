@@ -6,7 +6,7 @@
  */
 
 import { For, Show, createMemo, createResource, createSignal } from 'solid-js';
-import { lang, rememberBase, storedBase, t } from '../app-state.ts';
+import { base as home, chooseBase, lang, t } from '../app-state.ts';
 import { CurrencySelect } from '../components/CurrencySelect.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
@@ -22,7 +22,6 @@ import { loadSeries } from './History.tsx';
 type Back = 30 | 182 | 365 | 730;
 
 export function TripPage() {
-  const [home, setHome] = createSignal(storedBase());
   const [choice, setChoice] = createSignal('country:HR');
   const [mode, setMode] = createSignal<TripMode>('budget');
   const [rawAmount, setRawAmount] = createSignal('5000');
@@ -113,11 +112,6 @@ export function TripPage() {
     });
   };
 
-  const chooseHome = (code: string) => {
-    setHome(code);
-    rememberBase(code);
-  };
-
   return (
     <>
       <section class="page-head" aria-labelledby="page-title">
@@ -142,7 +136,7 @@ export function TripPage() {
             label={t('trip.home')}
             codes={baseOptions(ecb()?.data ?? null)}
             value={home()}
-            onChange={chooseHome}
+            onChange={chooseBase}
           />
           <div class="field">
             <label for="trip-destination">{t('trip.destination')}</label>
