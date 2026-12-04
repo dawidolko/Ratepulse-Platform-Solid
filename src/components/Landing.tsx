@@ -21,7 +21,7 @@ import { PATHS, currencyPath } from '../routes.ts';
 import { Change, direction } from './Change.tsx';
 import { CountUp } from './CountUp.tsx';
 import { Carousel } from './Carousel.tsx';
-import { ArrowIcon, BellIcon, HeartIcon } from './Icons.tsx';
+import { ArrowIcon, BellIcon, HeartIcon, SwapIcon } from './Icons.tsx';
 import { Photo } from './Photo.tsx';
 import { RangeBar } from './RangeBar.tsx';
 import { Sparkline } from './Sparkline.tsx';
@@ -238,7 +238,7 @@ export function RateSlider(props: { nbp: WideSnapshot | undefined }) {
   );
 }
 
-function MoverList(props: { title: string; rows: MoverRow[]; kind: 'up' | 'down' }) {
+function MoverList(props: { title: string; empty: string; rows: MoverRow[]; kind: 'up' | 'down' }) {
   return (
     <div class="movers__col">
       <h3 class="movers__title">
@@ -246,7 +246,7 @@ function MoverList(props: { title: string; rows: MoverRow[]; kind: 'up' | 'down'
         {props.title}
       </h3>
       <ol class="movers__list">
-        <For each={props.rows}>
+        <For each={props.rows} fallback={<li class="movers__empty">{props.empty}</li>}>
           {(row) => (
             <li>
               <a href={currencyPath(lang, row.code)}>
@@ -283,8 +283,18 @@ export function Movers(props: { nbp: WideSnapshot | undefined }) {
         <h2 id="movers-title">{t('home.moversTitle')}</h2>
         <p class="muted">{t('home.moversText', { count: rows().length })}</p>
         <div class="movers">
-          <MoverList title={t('home.risers')} rows={risers()} kind="up" />
-          <MoverList title={t('home.fallers')} rows={fallers()} kind="down" />
+          <MoverList
+            title={t('home.risers')}
+            empty={t('home.risersEmpty')}
+            rows={risers()}
+            kind="up"
+          />
+          <MoverList
+            title={t('home.fallers')}
+            empty={t('home.fallersEmpty')}
+            rows={fallers()}
+            kind="down"
+          />
         </div>
       </div>
     </section>
@@ -350,7 +360,7 @@ function StepIcon(props: { children: JSX.Element }) {
 
 export function HowItWorks() {
   const steps = [
-    { key: 'pick', icon: <ArrowIcon direction="flat" size={20} /> },
+    { key: 'pick', icon: <SwapIcon size={20} /> },
     { key: 'context', icon: <ArrowIcon direction="up" size={20} /> },
     { key: 'watch', icon: <BellIcon size={20} /> },
   ];

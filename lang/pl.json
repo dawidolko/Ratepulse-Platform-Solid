@@ -292,6 +292,8 @@
   "home.moversText": "Wśród {count} walut z tabeli A NBP, w złotych.",
   "home.risers": "W górę",
   "home.fallers": "W dół",
+  "home.risersEmpty": "Przy tym fixingu żadna waluta nie zdrożała wobec złotego.",
+  "home.fallersEmpty": "Przy tym fixingu żadna waluta nie potaniała wobec złotego.",
   "home.goldTitle": "Złoto, gram po gramie",
   "home.goldText": "NBP publikuje cenę jednego grama złota (próby 1000) w złotych w każdy dzień roboczy. Zobacz, gdzie dzisiejsza cena leży na tle ostatniego kwartału.",
   "home.goldPerGram": "za gram",
