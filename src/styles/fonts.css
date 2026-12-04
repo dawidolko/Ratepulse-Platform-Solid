@@ -24,3 +24,17 @@
   src: url('../fonts/recursive-pl.woff2') format('woff2');
   unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C;
 }
+
+/*
+ * Metric-matched fallback: Arial scaled to Recursive's average advance and
+ * vertical metrics (measured in Chromium at weight 500), so the swap to the
+ * web font moves no line.
+ */
+@font-face {
+  font-family: 'Recursive fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 113.6%;
+  ascent-override: 83.7%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
