@@ -6,6 +6,11 @@
 - A rate ticker under the header on every page: the main currencies against the złoty from the latest NBP table A, each with its change, linking to the currency page.
 - A terminal look: Recursive in its linear sans for words and linear mono for every figure, amber as the one accent for controls and focus (green and coral only mean up and down), machined 3 px corners instead of pills.
 - Selects draw their own chevron with room around it; segmented choices are separate keys that wrap cleanly; the sources table stacks on phones; empty states are dashed slots.
+- Every disclosure (questions, the weekly table, "On this page", all currencies) shows a chevron that turns when it opens. The language and theme cells are square, the same size as the menu button.
+- The trip calculator and rate watch panels share one height, and an empty watch list fills its card. On narrow forms segmented keys fill their row, and the add-currency button stays next to its select.
+- On phones the rate board stacks into one row per currency: code and name, rate and change, then the range bar.
+- The movers band says so when no currency rose or fell; step one of "How it works" has a swap icon and the step labels are in sentence case.
+- One spacing scale and a six-step type scale as tokens; a metric-matched Arial fallback for Recursive so the font swap moves no line.
 
 ## 1.0.0-rc.1 (2026-12-02)
 
