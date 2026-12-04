@@ -292,6 +292,8 @@
   "home.moversText": "Among the {count} NBP table A currencies, measured in złoty.",
   "home.risers": "Up",
   "home.fallers": "Down",
+  "home.risersEmpty": "No currency rose against the złoty at this fixing.",
+  "home.fallersEmpty": "No currency fell against the złoty at this fixing.",
   "home.goldTitle": "Gold, one gram at a time",
   "home.goldText": "NBP publishes the price of one gram of gold (1000 fineness) in złoty on every working day. Here is where today's price sits in the last quarter.",
   "home.goldPerGram": "per gram",
