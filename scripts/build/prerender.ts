@@ -36,6 +36,7 @@ import {
 import { DICTIONARIES, translate } from '../../src/i18n.ts';
 import { breadcrumbTrail } from '../../src/lib/breadcrumbs.ts';
 import { jsonLdScript } from '../../src/lib/json-ld.ts';
+import { replaceOnce } from './inject.ts';
 import {
   LANGS,
   LEGACY_CURRENCY_PREFIX,
@@ -333,10 +334,13 @@ function pageHtml(
   noindex = false,
 ): string {
   const fallback = `<noscript><div class="noscript"><h1>${escapeHtml(spec.title[lang])}</h1><p>${escapeHtml(spec.description[lang])}</p><p>${escapeHtml(translate(lang, 'noscript.text'))}</p>${spec.fallback(lang)}</div></noscript>`;
-  return template
-    .replace('<html lang="pl"', `<html lang="${lang}"`)
-    .replace('<!--app-head-->', `${headHtml(spec, lang, noindex)}\n    ${preload}`)
-    .replace('<!--app-fallback-->', fallback);
+  const withLang = replaceOnce(template, '<html lang="pl"', `<html lang="${lang}"`);
+  const withHead = replaceOnce(
+    withLang,
+    '<!--app-head-->',
+    `${headHtml(spec, lang, noindex)}\n    ${preload}`,
+  );
+  return replaceOnce(withHead, '<!--app-fallback-->', fallback);
 }
 
 async function writePage(path: string, html: string): Promise<void> {
