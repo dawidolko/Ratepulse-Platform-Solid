@@ -27,6 +27,7 @@ import {
   SunIcon,
   UpIcon,
 } from './Icons.tsx';
+import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { CurrencySidebar } from './CurrencySidebar.tsx';
 import { isStale } from './Landing.tsx';
 import { NextSteps } from './NextSteps.tsx';
@@ -376,6 +377,7 @@ export function Layout(props: { children: JSX.Element }) {
                 </Show>
               </aside>
               <div class={`with-sidebar__main page-${route.page}`}>
+                <Breadcrumbs />
                 {props.children}
                 <NextSteps />
               </div>

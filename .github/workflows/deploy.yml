@@ -85,6 +85,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: SEO checks on the built pages
+        run: npm run test:seo
+
       - name: Theme, interaction and accessibility tests
         run: npm run test:browser
 

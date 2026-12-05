@@ -597,6 +597,35 @@ code,
   max-width: 62ch;
 }
 
+.crumbs {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+  color: var(--line);
+}
+
+.crumbs a {
+  color: inherit;
+}
+
+.crumbs a:hover {
+  color: var(--accent);
+}
+
 .page-head {
   --ink: #eef5f0;
   --ink-soft: #c5d4ce;
@@ -2832,4 +2861,23 @@ summary::-webkit-details-marker {
     min-width: 0;
     padding-top: var(--space-2);
   }
+}
+
+/*
+ * The accessibility panel builds its wrapper before its own stylesheet has
+ * loaded; fixing the wrapper here keeps it out of the page flow from the first
+ * frame, so it never shifts the layout.
+ */
+.a11yp {
+  position: fixed;
+  z-index: 2147483000;
+  bottom: 16px;
+}
+
+.a11yp--left {
+  left: 16px;
+}
+
+.a11yp--right {
+  right: 16px;
 }
