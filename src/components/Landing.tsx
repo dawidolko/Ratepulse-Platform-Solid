@@ -9,7 +9,7 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { lang, t } from '../app-state.ts';
-import { PATRONITE_URL, SPONSORS_URL } from '../config.ts';
+import { FAQ_KEYS, PATRONITE_URL, SPONSORS_URL } from '../config.ts';
 import type { Loaded, Meta } from '../lib/data.ts';
 import type { HistoryFile, WideSnapshot } from '../lib/board.ts';
 import { fileToSeries } from '../lib/board.ts';
@@ -476,13 +476,12 @@ export function Audience() {
 }
 
 export function Faq() {
-  const items = ['source', 'buy', 'privacy'];
   return (
     <section class="band" aria-labelledby="faq-title">
       <div class="band__inner faq">
         <h2 id="faq-title">{t('home.faqTitle')}</h2>
         <div class="faq__list">
-          <For each={items}>
+          <For each={FAQ_KEYS}>
             {(key) => (
               <details class="faq__item">
                 <summary>{t(`home.faq.${key}.q`)}</summary>
