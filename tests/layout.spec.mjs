@@ -187,6 +187,24 @@ for (const [path, pair] of hreflang) {
     );
   }
 }
+for (const path of ['/currency/eur/', '/en/gold/', '/trip/']) {
+  await page.goto(BASE + path, { waitUntil: 'networkidle' });
+  const { visible, ld } = await page.evaluate(() => {
+    const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+      (node) => JSON.parse(node.textContent ?? '{}'),
+    );
+    const list = blocks.find((item) => item['@type'] === 'BreadcrumbList');
+    return {
+      visible: [...document.querySelectorAll('.crumbs li')].map((item) => item.textContent?.trim()),
+      ld: (list?.itemListElement ?? []).map((item) => item.name),
+    };
+  });
+  check(
+    visible.length > 1 && JSON.stringify(visible) === JSON.stringify(ld),
+    `the visible breadcrumb on ${path} matches its BreadcrumbList`,
+    failures,
+  );
+}
 const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
 check(
   !/historia|zloto|podroz|waluta|o-danych|wsparcie|dostepnosc/.test(sitemap),
