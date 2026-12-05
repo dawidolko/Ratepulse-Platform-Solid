@@ -35,6 +35,7 @@ import {
 } from '../../src/config.ts';
 import { DICTIONARIES, translate } from '../../src/i18n.ts';
 import { breadcrumbTrail } from '../../src/lib/breadcrumbs.ts';
+import { jsonLdScript } from '../../src/lib/json-ld.ts';
 import {
   LANGS,
   LEGACY_CURRENCY_PREFIX,
@@ -318,8 +319,7 @@ function headHtml(spec: PageSpec, lang: Lang, noindex = false): string {
     `<meta name="twitter:description" content="${escapeHtml(spec.description[lang])}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     ...[...spec.jsonLd(lang), ...(noindex ? [] : breadcrumbLd(lang, spec.page, spec.code))].map(
-      (item) =>
-        `<script type="application/ld+json">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`,
+      jsonLdScript,
     ),
   ];
   return tags.filter(Boolean).join('\n    ');
