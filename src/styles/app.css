@@ -2862,3 +2862,22 @@ summary::-webkit-details-marker {
     padding-top: var(--space-2);
   }
 }
+
+/*
+ * The accessibility panel builds its wrapper before its own stylesheet has
+ * loaded; fixing the wrapper here keeps it out of the page flow from the first
+ * frame, so it never shifts the layout.
+ */
+.a11yp {
+  position: fixed;
+  z-index: 2147483000;
+  bottom: 16px;
+}
+
+.a11yp--left {
+  left: 16px;
+}
+
+.a11yp--right {
+  right: 16px;
+}
