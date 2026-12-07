@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-07)
 
 - Support Ratepulse with Buy Coffee as well as GitHub Sponsors: a support block in the footer with both, a heart "Support" menu in the header (heart only from 1000 to 1099 px, at the end of the menu drawer below that), Buy Coffee next to GitHub Sponsors on the support page and the home page, the shared floating support button, and both links in `FUNDING.yml`. The footer's third column is now "Project".
 - Ratepulse can be installed as an app: a Polish and an English manifest (each page links its own language), a maskable icon, a service worker that keeps the start pages for offline use and serves the hashed build files from its cache (pages and data stay network-first, the NBP and ECB calls are never touched), a notice when a new version is ready and an "Install app" button in the footer that shows only when the browser offers installation.
