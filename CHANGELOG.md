@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Support Ratepulse with Buy Coffee as well as GitHub Sponsors: a support block in the footer with both, a heart "Support" menu in the header (heart only from 1000 to 1099 px, at the end of the menu drawer below that), Buy Coffee next to GitHub Sponsors on the support page and the home page, the shared floating support button, and both links in `FUNDING.yml`. The footer's third column is now "Project".
+- Ratepulse can be installed as an app: a Polish and an English manifest (each page links its own language), a maskable icon, a service worker that keeps the start pages for offline use and serves the hashed build files from its cache (pages and data stay network-first, the NBP and ECB calls are never touched), a notice when a new version is ready and an "Install app" button in the footer that shows only when the browser offers installation.
+- The header no longer wraps onto two lines: the navigation folds into the menu below 1000 px instead of 861 px (the Polish links did not fit from 861 to about 990 px), and below 390 px the brand shows only its mark (at 360 to 389 px the toolbar used to drop to a second line).
 - Your currency now lives in the header, next to the language and theme switches, as one even toolbar of 44 px cells; every page that prices against it follows the choice. The trip calculator's field is now "You pay in".
 - A rate ticker under the header on every page: the main currencies against the złoty from the latest NBP table A, each with its change, linking to the currency page.
 - A terminal look: Recursive in its linear sans for words and linear mono for every figure, amber as the one accent for controls and focus (green and coral only mean up and down), machined 3 px corners instead of pills.

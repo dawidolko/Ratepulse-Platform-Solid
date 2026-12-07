@@ -22,7 +22,6 @@
   "footer.disclaimer": "Reference rates for information. A bank or an exchange office applies its own rates.",
   "footer.site": "Ratepulse",
   "footer.code": "Source code on GitHub",
-  "footer.support": "Support",
   "footer.supportText": "Ratepulse is free, with no ads and no tracking.",
   "footer.license": "Code under the MIT licence; the data belongs to its publishers.",
   "state.loading": "Loading rates…",
@@ -382,5 +381,16 @@
   "ticker.loading": "Loading NBP rates…",
   "breadcrumb.label": "Breadcrumb",
   "breadcrumb.home": "Home",
-  "breadcrumb.currency": "{code} rate"
+  "breadcrumb.currency": "{code} rate",
+  "footer.project": "Project",
+  "footer.install": "Install app",
+  "support.blockTitle": "Support the project",
+  "support.pitch": "Like it? Support Ratepulse's development.",
+  "support.navLabel": "Support",
+  "support.navTitle": "Support the project",
+  "support.navPitch": "Like it? Support development",
+  "support.sponsorsNote": "monthly or one-time",
+  "support.coffeeNote": "one-time, BLIK or card",
+  "support.newTab": "(opens in a new tab)",
+  "support.coffee": "Buy a coffee on Buy Coffee"
 }

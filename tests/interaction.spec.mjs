@@ -2,7 +2,8 @@
  * Interaction tests on the built site with the snapshot data: the rate
  * board and its base switch, the search, the history chart controls, the
  * trip calculator, the rate watch round trip, the mobile menu, the currency
- * page and the support links.
+ * page, the support links, the header support menu and the hidden install
+ * button.
  */
 
 import { chromium } from 'playwright';
@@ -139,6 +140,35 @@ check(
 
 const sponsors = page.locator('footer a[href="https://github.com/sponsors/dawidolko"]');
 check((await sponsors.count()) === 1, 'the footer links to GitHub Sponsors', failures);
+check(
+  (await page
+    .locator('footer a[data-support="coffee"][href="https://buycoffee.to/dawidolko"]')
+    .count()) === 1,
+  'the footer links to Buy Coffee',
+  failures,
+);
+check(
+  !(await page.locator('footer [data-pwa-install]').isVisible()),
+  'the install button stays hidden until the browser offers installation',
+  failures,
+);
+await page.setViewportSize({ width: 1280, height: 800 });
+const pill = page.locator('[aria-controls="nav-support-panel"]');
+await pill.click();
+check(
+  (await pill.getAttribute('aria-expanded')) === 'true' &&
+    (await page.locator('#nav-support-panel a[href="https://buycoffee.to/dawidolko"]').isVisible()),
+  'the header support menu opens with Buy Coffee',
+  failures,
+);
+await page.keyboard.press('Escape');
+check(
+  (await pill.getAttribute('aria-expanded')) === 'false' &&
+    (await page.evaluate(() => document.activeElement?.getAttribute('aria-controls'))) ===
+      'nav-support-panel',
+  'Escape closes the support menu and returns focus to it',
+  failures,
+);
 check(
   (await page.locator('a[href*="patronite"]').count()) === 0,
   'Patronite is hidden while its address is not set',

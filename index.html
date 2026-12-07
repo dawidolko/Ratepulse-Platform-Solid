@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.nbp.pl https://api.frankfurter.dev; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.nbp.pl https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!--app-head-->
@@ -14,9 +14,11 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <script src="/theme-init.js"></script>
     <script src="/a11y/a11y-panel.js" data-accent="#0a6b3a" defer></script>
+    <script src="/support/support-button.js" defer></script>
+    <script src="/pwa.js" defer></script>
     <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>

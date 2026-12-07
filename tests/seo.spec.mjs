@@ -6,7 +6,8 @@
  * checked here (breadcrumb positions and URLs, FAQ answers taken from the
  * visible questions, dataset downloads that exist). The sitemap lists every
  * indexable page once with a lastmod date, robots.txt points at it, and the
- * Search Console file is copied byte for byte.
+ * Search Console file is copied byte for byte. Every page links the web app
+ * manifest of its own language.
  *
  *   npm run build && node tests/seo.spec.mjs
  */
@@ -137,6 +138,10 @@ for (const [path, html] of pages) {
   descriptions.set(description, [...(descriptions.get(description) ?? []), path]);
   if (!html.includes(`<html lang="${lang}"`)) {
     problems.push(`${path}: <html lang> is not ${lang}`);
+  }
+  const manifest = link(html, 'manifest');
+  if (manifest !== (lang === 'en' ? '/manifest-en.webmanifest' : '/manifest.webmanifest')) {
+    problems.push(`${path}: links the manifest ${manifest || 'nothing'}`);
   }
   if ((html.match(/<link rel="canonical"/g) ?? []).length !== 1) {
     problems.push(`${path}: needs exactly one canonical`);

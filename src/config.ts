@@ -13,6 +13,7 @@ export const SITE_URL = 'https://ratepulse.dawidolko.pl';
 export const SITE_NAME = 'Ratepulse';
 export const REPO_URL = 'https://github.com/dawidolko/Ratepulse-Platform-Solid';
 export const SPONSORS_URL = 'https://github.com/sponsors/dawidolko';
+export const BUYCOFFEE_URL = 'https://buycoffee.to/dawidolko';
 export const PATRONITE_URL = '';
 export const AUTHOR_NAME = 'Dawid Olko';
 export const AUTHOR_URL = 'https://dawidolko.pl';

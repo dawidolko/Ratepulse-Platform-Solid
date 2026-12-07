@@ -466,13 +466,25 @@ code,
   display: none;
 }
 
-@media (max-width: 860px) {
-  .nav--desktop {
+@media (max-width: 999px) {
+  .nav--desktop,
+  .nav-support {
     display: none;
   }
 
   .header__menu {
     display: inline-flex;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1099px) {
+  .nav a {
+    padding: 0 0.55rem;
+  }
+
+  .nav a[aria-current='page']::after {
+    left: 0.55rem;
+    right: 0.55rem;
   }
 }
 
@@ -500,7 +512,7 @@ code,
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 389px) {
   .brand__name {
     position: absolute;
     width: 1px;
@@ -1522,9 +1534,11 @@ input:hover {
   margin: 0;
 }
 
-.to-top {
+.to-top,
+.footer-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 1rem;
@@ -1537,7 +1551,8 @@ input:hover {
   cursor: pointer;
 }
 
-.to-top:hover {
+.to-top:hover,
+.footer-button:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -2880,4 +2895,249 @@ summary::-webkit-details-marker {
 
 .a11yp--right {
   right: 16px;
+}
+
+/*
+ * Support placements and the installable app: the heart pill of the header
+ * with its panel, the support section at the end of the drawer, the footer
+ * support block and install button, and the update notice of public/pwa.js.
+ * They reuse the tool cells, the panel surface and the outlined footer
+ * button. The floating support and accessibility buttons sit in the
+ * bottom-left corner, so the footer keeps room for them up to 1360 px and the
+ * notice leaves that corner free. Below 1000 px the navigation folds into the
+ * drawer (the five links and the toolbar no longer fit on one line there),
+ * and below 390 px the brand shows only its mark, so the header bar never
+ * wraps.
+ */
+
+.nav-support {
+  position: relative;
+}
+
+.support-pill {
+  white-space: nowrap;
+}
+
+.support-heart {
+  flex: none;
+  color: var(--fall);
+}
+
+.support-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgba(4, 10, 11, 0.35);
+}
+
+.support-panel[hidden] {
+  display: none;
+}
+
+.support-panel__pitch {
+  margin: 0 0 0.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.support-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--panel-strong);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color var(--duration) ease-out,
+    color var(--duration) ease-out;
+}
+
+.support-option:hover {
+  border-color: var(--accent);
+}
+
+.support-option__icon {
+  flex: none;
+}
+
+.support-option__text {
+  display: grid;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.support-option__text small {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.drawer__panel .support-option {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.85rem;
+}
+
+.drawer__panel .support-option:hover {
+  background: var(--panel-strong);
+}
+
+.menu-support {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.menu-support__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 750;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .support-panel:not([hidden]) {
+    animation: support-panel-in var(--duration) var(--ease) both;
+  }
+}
+
+@keyframes support-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 1099px) {
+  .support-pill {
+    padding: 0;
+  }
+
+  .support-pill__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.footer__support {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.footer__support p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.support-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  width: min(100%, 28rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-button {
+  text-decoration: none;
+}
+
+.support-choice {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.footer .footer-install {
+  display: none;
+}
+
+html[data-pwa] .footer .footer-install {
+  display: inline-flex;
+}
+
+@media (max-width: 1360px) {
+  .footer__legal {
+    padding-bottom: 9rem;
+  }
+}
+
+.pwa-toast {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 76px 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgba(4, 10, 11, 0.35);
+}
+
+.pwa-toast p {
+  flex: 1;
+  margin: 0;
+}
+
+.pwa-toast button {
+  flex: none;
+  min-width: var(--control);
+  min-height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--panel-strong);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pwa-toast button:hover {
+  border-color: var(--accent);
+}
+
+.pwa-toast .pwa-toast-action {
+  padding: 0 1rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }

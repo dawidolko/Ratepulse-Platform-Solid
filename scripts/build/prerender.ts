@@ -17,6 +17,8 @@
  * and copies the JSON snapshot from data/ into dist/data/. Old Polish slugs
  * (LEGACY_PATHS and /waluta/<code>/) become small redirect pages that point
  * at the English-slug address; they are noindex and not in the sitemap.
+ * Every page links the web app manifest of its own language: the template's
+ * Polish manifest, or manifest-en.webmanifest on the English pages.
  *
  * SITE_URL can be overridden for local test builds.
  */
@@ -79,6 +81,11 @@ interface PageSpec {
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 160;
 const TITLE_SUFFIX = ` | ${SITE_NAME}`;
+const MANIFEST_LINK = '<link rel="manifest" href="/manifest.webmanifest" />';
+const MANIFEST: Record<Lang, string> = {
+  pl: '/manifest.webmanifest',
+  en: '/manifest-en.webmanifest',
+};
 
 function escapeHtml(value: string): string {
   return value
@@ -334,7 +341,11 @@ function pageHtml(
   noindex = false,
 ): string {
   const fallback = `<noscript><div class="noscript"><h1>${escapeHtml(spec.title[lang])}</h1><p>${escapeHtml(spec.description[lang])}</p><p>${escapeHtml(translate(lang, 'noscript.text'))}</p>${spec.fallback(lang)}</div></noscript>`;
-  const withLang = replaceOnce(template, '<html lang="pl"', `<html lang="${lang}"`);
+  const withLang = replaceOnce(
+    replaceOnce(template, MANIFEST_LINK, `<link rel="manifest" href="${MANIFEST[lang]}" />`),
+    '<html lang="pl"',
+    `<html lang="${lang}"`,
+  );
   const withHead = replaceOnce(
     withLang,
     '<!--app-head-->',
@@ -407,6 +418,9 @@ function both(
 
 async function main(): Promise<void> {
   const template = await readFile(join(dist, 'index.html'), 'utf8');
+  if (!template.includes(MANIFEST_LINK)) {
+    throw new Error(`dist/index.html has no ${MANIFEST_LINK}`);
+  }
   const wide = JSON.parse(await readFile(join(root, 'data/nbp/a-recent.json'), 'utf8')) as Wide;
   const gold = JSON.parse(await readFile(join(root, 'data/nbp/gold.json'), 'utf8')) as SeriesHead;
   const ecbUsd = JSON.parse(await readFile(join(root, 'data/ecb/USD.json'), 'utf8')) as SeriesHead;

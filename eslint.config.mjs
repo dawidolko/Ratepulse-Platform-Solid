@@ -1,6 +1,7 @@
 /**
  * ESLint flat config: the recommended JavaScript and TypeScript rules, the
- * SolidJS reactivity rules for the application, and Node globals for the
+ * SolidJS reactivity rules for the application, browser and service worker
+ * globals for the installable-app scripts in public/, and Node globals for the
  * data jobs, build scripts and browser test runners.
  */
 
@@ -16,6 +17,7 @@ export default tseslint.config(
       'public-dev/**',
       'node_modules/**',
       'public/a11y/**',
+      'public/support/**',
       'public/theme-init.js',
       'data/**',
     ],
@@ -27,6 +29,20 @@ export default tseslint.config(
     ...solid,
     languageOptions: {
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['public/pwa.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: globals.browser,
+    },
+  },
+  {
+    files: ['public/sw.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: globals.serviceworker,
     },
   },
   {

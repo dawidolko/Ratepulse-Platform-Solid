@@ -4,6 +4,7 @@ public-dev
 package-lock.json
 data
 public/a11y
+public/support
 .github/FUNDING.yml
 docs/readme
 *.min.*

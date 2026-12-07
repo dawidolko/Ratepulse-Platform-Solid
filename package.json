@@ -16,7 +16,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build/prerender.ts",
+    "build": "vite build && node scripts/build/prerender.ts && node .tools/scripts/stamp-sw.mjs dist",
     "serve": "node .tools/scripts/serve.mjs dist 4173",
     "fetch:nbp": "node scripts/fetch/nbp.ts",
     "fetch:ecb": "node scripts/fetch/ecb.ts",

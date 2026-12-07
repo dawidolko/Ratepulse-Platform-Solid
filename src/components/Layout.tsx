@@ -1,14 +1,16 @@
 /**
- * The page frame: skip link, header with navigation and one toolbar of
- * equal cells (base currency, language, theme), the main landmark opened
- * by the ticker, and the footer with sources, support links and the time of the
- * last data update.
+ * The page frame: skip link, header with navigation, the support pill and one
+ * toolbar of equal cells (base currency, language, theme), the main landmark
+ * opened by the ticker, and the footer with sources, the support block, the
+ * time of the last data update and the back-to-top and install buttons. The
+ * install button stays hidden until public/pwa.js marks the page installable
+ * in <html data-pwa>.
  */
 
 import type { JSX } from 'solid-js';
 import { For, Show, createResource, createSignal, onCleanup, onMount } from 'solid-js';
 import { base, chooseBase, lang, route, t } from '../app-state.ts';
-import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config.ts';
+import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL } from '../config.ts';
 import { baseOptions } from '../lib/board.ts';
 import { currencyName } from '../lib/currencies.ts';
 import { loadEcbRecent, loadMeta, loadNbpRecent } from '../lib/data.ts';
@@ -20,6 +22,7 @@ import type { Lang } from '../routes.ts';
 import {
   ChevronIcon,
   CloseIcon,
+  DownloadIcon,
   HeartIcon,
   LogoMark,
   MenuIcon,
@@ -32,6 +35,7 @@ import { CurrencySidebar } from './CurrencySidebar.tsx';
 import { isStale } from './Landing.tsx';
 import { NextSteps } from './NextSteps.tsx';
 import { OnThisPage } from './OnThisPage.tsx';
+import { MenuSupport, NavSupport, SupportBlock } from './Support.tsx';
 import { Ticker } from './Ticker.tsx';
 
 const EXTRA_PAGES: StaticPage[] = ['data', 'accessibility', 'support'];
@@ -149,7 +153,7 @@ function Header() {
     }
   };
   const onResize = () => {
-    if (open() && window.matchMedia('(min-width: 861px)').matches) {
+    if (open() && window.matchMedia('(min-width: 1000px)').matches) {
       close(false);
     }
   };
@@ -173,6 +177,7 @@ function Header() {
           <NavLinks />
         </nav>
         <div class="header__tools">
+          <NavSupport />
           <div class="toolbar">
             <BaseSelect />
             <LanguageLink />
@@ -227,6 +232,7 @@ function Header() {
                 )}
               </For>
             </ul>
+            <MenuSupport />
           </nav>
         </div>
       </Show>
@@ -283,16 +289,10 @@ function Footer() {
             </For>
           </ul>
         </nav>
-        <section class="footer__block" aria-labelledby="footer-support">
-          <h2 id="footer-support">{t('footer.support')}</h2>
+        <section class="footer__block" aria-labelledby="footer-project">
+          <h2 id="footer-project">{t('footer.project')}</h2>
           <p>{t('footer.supportText')}</p>
           <ul class="footer__links">
-            <li>
-              <a class="support-link" href={SPONSORS_URL} rel="noopener noreferrer">
-                <HeartIcon size={14} />
-                <span>GitHub Sponsors</span>
-              </a>
-            </li>
             <Show when={PATRONITE_URL}>
               <li>
                 <a class="support-link" href={PATRONITE_URL} rel="noopener noreferrer">
@@ -317,6 +317,7 @@ function Footer() {
             </li>
           </ul>
         </section>
+        <SupportBlock />
       </div>
       <div class="footer__legal">
         <p>
@@ -326,10 +327,16 @@ function Footer() {
           </a>
           . {t('footer.license')}
         </p>
-        <button type="button" class="to-top" onClick={scrollToTop}>
-          <UpIcon size={16} />
-          <span>{t('footer.top')}</span>
-        </button>
+        <div class="footer__actions">
+          <button type="button" class="footer-button footer-install" data-pwa-install>
+            <DownloadIcon size={16} />
+            <span>{t('footer.install')}</span>
+          </button>
+          <button type="button" class="to-top" onClick={scrollToTop}>
+            <UpIcon size={16} />
+            <span>{t('footer.top')}</span>
+          </button>
+        </div>
       </div>
     </footer>
   );

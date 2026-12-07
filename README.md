@@ -130,7 +130,7 @@ Ratepulse-Platform-Solid/
 ├── data/                  Snapshots written by the fetch jobs, committed
 ├── docs/                  README banner and screenshots
 ├── lang/                  pl.json and en.json, every visible string
-├── public/                Icons, sharing image, llms.txt and the accessibility panel
+├── public/                Icons, manifests, service worker, llms.txt, the accessibility panel and support button
 ├── scripts/build/         Prerender, sitemap and robots.txt
 ├── scripts/fetch/         One job per data source
 ├── src/                   The application
@@ -147,7 +147,7 @@ A push to `main` runs [deploy.yml](.github/workflows/deploy.yml): secret scan, t
 
 ## 💖 Support
 
-Ratepulse is free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
+Ratepulse is free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card). Both links are in the footer, in the header's Support menu and on the support page.
 
 ## 📄 License
 

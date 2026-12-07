@@ -9,7 +9,7 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { lang, t } from '../app-state.ts';
-import { FAQ_KEYS, PATRONITE_URL, SPONSORS_URL } from '../config.ts';
+import { BUYCOFFEE_URL, FAQ_KEYS, PATRONITE_URL, SPONSORS_URL } from '../config.ts';
 import type { Loaded, Meta } from '../lib/data.ts';
 import type { HistoryFile, WideSnapshot } from '../lib/board.ts';
 import { fileToSeries } from '../lib/board.ts';
@@ -21,7 +21,7 @@ import { PATHS, currencyPath } from '../routes.ts';
 import { Change, direction } from './Change.tsx';
 import { CountUp } from './CountUp.tsx';
 import { Carousel } from './Carousel.tsx';
-import { ArrowIcon, BellIcon, HeartIcon, SwapIcon } from './Icons.tsx';
+import { ArrowIcon, BellIcon, CupIcon, HeartIcon, SwapIcon } from './Icons.tsx';
 import { Photo } from './Photo.tsx';
 import { RangeBar } from './RangeBar.tsx';
 import { Sparkline } from './Sparkline.tsx';
@@ -517,6 +517,10 @@ export function SupportCard() {
             <a class="button button--quiet" href={SPONSORS_URL} rel="noopener noreferrer">
               <HeartIcon size={14} />
               GitHub Sponsors
+            </a>
+            <a class="button button--quiet" href={BUYCOFFEE_URL} rel="noopener noreferrer">
+              <CupIcon size={16} />
+              Buy Coffee
             </a>
             <Show when={PATRONITE_URL}>
               <a class="button button--quiet" href={PATRONITE_URL} rel="noopener noreferrer">
