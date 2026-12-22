@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The update notice fits a phone: the words and the close button on one row, "Refresh" over the full width below, so nothing runs out of the box at 320 px.
+
 ## 1.0.0 (2026-12-07)
 
 - Support Ratepulse with Buy Coffee as well as GitHub Sponsors: a support block in the footer with both, a heart "Support" menu in the header (heart only from 1000 to 1099 px, at the end of the menu drawer below that), Buy Coffee next to GitHub Sponsors on the support page and the home page, the shared floating support button, and both links in `FUNDING.yml`. The footer's third column is now "Project".
