@@ -4,7 +4,7 @@
 
 # Ratepulse
 
-> 💱 **Currencies and gold, with the story behind the numbers**
+> **Currencies and gold, with the story behind the numbers**
 
 **Ratepulse** shows exchange rates and the price of gold the way people use them: is today a good day to buy euros, how far has the dollar moved this year, what does your holiday budget buy now compared with last summer. Złoty rates come from the National Bank of Poland (NBP), and rates for other base currencies from the euro reference rates of the European Central Bank (ECB). It is published in Polish and English, fully static, with no accounts, no ads and no tracking.
 
@@ -17,9 +17,7 @@
 ![Apache ECharts](https://img.shields.io/badge/Apache%20ECharts-6-aa344d?logo=apacheecharts&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
----
-
-## 🎯 Key Features
+## Features
 
 - **Today in context**: every rate with its change since the last fixing and its place in the range of the last 30, 90 or 365 days
 - **Any base currency**: the złoty on NBP table A, other bases as cross rates from the ECB euro rates; NBP table B adds weekly rates of other currencies
@@ -30,7 +28,7 @@
 - **Rate watch**: levels you set are highlighted when a rate crosses them; they stay in your browser
 - **Data you can check**: every screen names its source and fixing date and says whether it was confirmed with the source during your visit
 
-## 🖼️ Screenshots
+## Screenshots
 
 | Today, dark                                                                 | Today, light                                                                  |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -53,13 +51,13 @@
   <img src="docs/screenshots/mobile-light.webp" alt="Trip calculator on a phone, light theme, in Polish" width="260">
 </p>
 
-## 🎨 Design
+## Design
 
 A trading terminal made friendly: a faint grid like oscilloscope glass in the dark theme and chart paper in the light one, a hero over a photo of a Warsaw exchange office board with live tiles and sparklines, and big numbers set in [Recursive](https://www.recursive.design/), self-hosted. Rises and falls always carry an arrow and a sign as well as a colour. Inner pages share one frame: an "On this page" list that follows the reader, paginated tables whose page is kept in the address, visible zoom, reset and fullscreen buttons on every chart, and a next-steps strip. Motion is short and uses only transform and opacity; it is off with reduced motion.
 
 Photos are public domain or CC0 and are credited in `public/credits.json` and on the data page. URLs are English in both languages (`/history/`, `/en/history/`); the old Polish paths (`/historia/`, `/waluta/eur/` and so on) redirect through generated static pages.
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Area      | Choice                                                        |
 | --------- | ------------------------------------------------------------- |
@@ -70,7 +68,7 @@ Photos are public domain or CC0 and are credited in `public/credits.json` and on
 | Quality   | ESLint, Prettier, Vitest, Playwright, axe                     |
 | Hosting   | GitHub Pages                                                  |
 
-## 🚀 Getting Started
+## Getting Started
 
 You need Node.js 24 or newer. No API key is required.
 
@@ -93,7 +91,7 @@ npm run dev
 
 The browser tests need Chromium once: `npx playwright install chromium`.
 
-## 📡 Data Sources
+## Data Sources
 
 | Source                                                | What it gives                         | Access         |
 | ----------------------------------------------------- | ------------------------------------- | -------------- |
@@ -104,11 +102,11 @@ A job runs on working days after the ECB fixing and commits the new snapshot to 
 
 The rates are reference rates for information. A bank or an exchange office applies its own rates, and nothing here is financial advice.
 
-## ♿ Accessibility
+## Accessibility
 
 The target is WCAG 2.2 level AA in both themes: landmarks, one `h1` per page, a skip link, visible focus, full keyboard use, a data table for every chart, reflow down to 320 px and reduced motion. An accessibility panel on every page adds text size, contrast, font and motion preferences. The panel does not by itself make a site compliant, and automated tests find only part of the problems. No screen reader pass has been done yet. The [accessibility statement](https://ratepulse.dawidolko.pl/en/accessibility/) lists the known limits.
 
-## 🧪 Testing
+## Testing
 
 | Suite                        | What it covers                                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -120,7 +118,7 @@ The target is WCAG 2.2 level AA in both themes: landmarks, one `h1` per page, a 
 
 The browser suites block the live API calls, so they run on the committed snapshot. The deploy workflow runs all of them before publishing.
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Ratepulse-Platform-Solid/
@@ -137,22 +135,24 @@ Ratepulse-Platform-Solid/
 └── tests/                 Unit and browser tests
 ```
 
-## 🚢 Deployment
+## Deployment
 
 A push to `main` runs [deploy.yml](.github/workflows/deploy.yml): secret scan, typecheck, lint, format check, unit tests, build and browser tests, then GitHub Pages with the domain `ratepulse.dawidolko.pl`.
 
-## 🔗 Related Projects
+## Related Projects
 
 - **[ZbudujKompa](https://github.com/dawidolko/ZbudujKompa)**: build your PC without guessing
 
-## 💖 Support
+## Support
 
 Ratepulse is free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card). Both links are in the footer, in the header's Support menu and on the support page.
 
-## 📄 License
+## License
 
-MIT, see [LICENSE](LICENSE). The data belongs to its publishers and is used under their terms. Recursive is under the SIL Open Font License ([OFL.txt](src/fonts/OFL.txt)).
+[MIT](LICENSE) © [Dawid Olko](https://dawidolko.pl). The data belongs to its publishers and is used under their terms. Recursive is under the SIL Open Font License ([OFL.txt](src/fonts/OFL.txt)).
 
-## 👨‍💻 Author
+## Author
 
-**Dawid Olko**: [dawidolko.pl](https://dawidolko.pl) · [GitHub](https://github.com/dawidolko)
+**Dawid Olko**, Fullstack / AI Developer
+
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
