@@ -1,8 +1,11 @@
 /**
  * Draws the raster brand assets from public/favicon.svg and the site's own
- * font and colours: the icons, favicon.ico, the 1200x630 sharing image and
- * the README banner. The traces are decorative shapes, not market data, and
- * no rate is printed, so the images never go out of date.
+ * font and colours: the icons, favicon.ico and the README banner. The traces
+ * are decorative shapes, not market data, and no rate is printed, so the
+ * banner never goes out of date.
+ *
+ * The picture of shared links (public/og-default.png) is not drawn here: standard/share in
+ * github.com/dawidolko/dawidolko photographs the site and adds the band.
  *
  *   node .tools/scripts/generate-brand-assets.mjs
  */
@@ -84,12 +87,6 @@ async function shoot(width, height) {
   return buffer;
 }
 
-await writeFile(
-  'public/og-default.png',
-  await sharp(await shoot(1200, 630))
-    .png({ compressionLevel: 9 })
-    .toBuffer(),
-);
 await sharp(await shoot(1600, 760))
   .webp({ quality: 88 })
   .toFile('docs/readme/banner.webp');

@@ -87,7 +87,7 @@ npm run dev
 | `npm run verify`       | Secret scan, typecheck, lint, format check and build        |
 | `npm run check`        | `verify` plus the unit and browser tests                    |
 | `npm run screenshots`  | Retakes the screenshots from a running `npm run serve`      |
-| `npm run brand:assets` | Redraws the icons, the sharing image and the banner         |
+| `npm run brand:assets` | Redraws the icons and the README banner                     |
 
 The browser tests need Chromium once: `npx playwright install chromium`.
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shared links have a new picture: the page itself above a band with the logo, the name and the address.
+
 ## 1.0.1 (2026-12-25)
 
 Small fixes.

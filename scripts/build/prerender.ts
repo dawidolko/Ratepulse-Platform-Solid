@@ -319,7 +319,7 @@ function headHtml(spec: PageSpec, lang: Lang, noindex = false): string {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${escapeHtml(translate(lang, 'app.tagline'))}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(translate(lang, 'app.ogAlt'))}" />`,
     `<meta property="og:locale" content="${lang === 'pl' ? 'pl_PL' : 'en_GB'}" />`,
     `<meta property="og:locale:alternate" content="${lang === 'pl' ? 'en_GB' : 'pl_PL'}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,

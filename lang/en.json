@@ -1,5 +1,6 @@
 {
   "app.name": "Ratepulse",
+  "app.ogAlt": "The home page of Ratepulse: rates of the euro, dollar and franc and the price of gold with their charts",
   "app.tagline": "Currencies and gold, with the story behind the numbers",
   "header.skip": "Skip to content",
   "header.home": "home page",
