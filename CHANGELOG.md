@@ -2,7 +2,12 @@
 
 ## Unreleased
 
+## 1.0.1 (2026-12-25)
+
+Small fixes.
+
 - The update notice fits a phone: the words and the close button on one row, "Refresh" over the full width below, so nothing runs out of the box at 320 px.
+- The support button hides while the accessibility panel is open, so the two no longer stand on each other.
 
 ## 1.0.0 (2026-12-07)
 
