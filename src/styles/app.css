@@ -14,6 +14,21 @@
  *          rise #4fd893 10.1:1, fall #ff8f80 8.0:1, signal #ffc94d 11.6:1
  *   light  ink #10232a on paper #eef3ef 14.6:1, ink-soft #44585a 6.6:1,
  *          rise #0a6b3a 6.0:1, fall #b02a20 6.0:1, signal #865000 6.0:1
+ * --space-1: 0.25rem: One spacing scale (4px base) and one six-step type scale.
+ * summary: Craft pass, 2026-12-04: disclosure chevrons, square header cells, equal panels in two-column
+ * tools, filled segmented rows on narrow forms, an empty state for the movers lists and a stacked rate board
+ * on phones.
+ * .a11yp: The accessibility panel builds its wrapper before its own stylesheet has loaded; fixing the wrapper
+ * here keeps it out of the page flow from the first frame, so it never shifts the layout.
+ * .nav-support: Support placements and the installable app: the heart pill of the header with its panel, the
+ * support section at the end of the drawer, the footer support block and install button, and the update
+ * notice of public/pwa.js. They reuse the tool cells, the panel surface and the outlined footer button. The
+ * floating support and accessibility buttons sit in the bottom-left corner, so the footer keeps room for them
+ * up to 1360 px and the notice leaves that corner free. Below 1000 px the navigation folds into the drawer
+ * (the five links and the toolbar no longer fit on one line there), and below 390 px the brand shows only its
+ * mark, so the header bar never wraps.
+ * @media (max-width: 34rem): On a phone the notice is two rows: the words with the close button, then the
+ * action over the full width.
  */
 
 :root {
@@ -42,7 +57,6 @@
   --radius: 6px;
   --radius-small: 3px;
   --control: 44px;
-  /* One spacing scale (4px base) and one six-step type scale. */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -2694,12 +2708,6 @@ html {
   }
 }
 
-/*
- * Craft pass, 2026-12-04: disclosure chevrons, square header cells, equal
- * panels in two-column tools, filled segmented rows on narrow forms, an
- * empty state for the movers lists and a stacked rate board on phones.
- */
-
 summary {
   list-style: none;
 }
@@ -2878,11 +2886,6 @@ summary::-webkit-details-marker {
   }
 }
 
-/*
- * The accessibility panel builds its wrapper before its own stylesheet has
- * loaded; fixing the wrapper here keeps it out of the page flow from the first
- * frame, so it never shifts the layout.
- */
 .a11yp {
   position: fixed;
   z-index: 2147483000;
@@ -2896,19 +2899,6 @@ summary::-webkit-details-marker {
 .a11yp--right {
   right: 16px;
 }
-
-/*
- * Support placements and the installable app: the heart pill of the header
- * with its panel, the support section at the end of the drawer, the footer
- * support block and install button, and the update notice of public/pwa.js.
- * They reuse the tool cells, the panel surface and the outlined footer
- * button. The floating support and accessibility buttons sit in the
- * bottom-left corner, so the footer keeps room for them up to 1360 px and the
- * notice leaves that corner free. Below 1000 px the navigation folds into the
- * drawer (the five links and the toolbar no longer fit on one line there),
- * and below 390 px the brand shows only its mark, so the header bar never
- * wraps.
- */
 
 .nav-support {
   position: relative;
@@ -3142,7 +3132,6 @@ html[data-pwa] .footer .footer-install {
   color: var(--accent-ink);
 }
 
-/* On a phone the notice is two rows: the words with the close button, then the action over the full width. */
 @media (max-width: 34rem) {
   .pwa-toast {
     display: grid;
