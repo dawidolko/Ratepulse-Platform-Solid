@@ -1,10 +1,10 @@
-import { LEGACY_PATHS } from '../../src/routes.ts';
-import { visiblePages } from '../../src/lib/pages.ts';
 /**
  * Tests for the shared site modules: the route table in both languages and
  * the translation files, which must carry the same keys and placeholders.
  */
 
+import { LEGACY_PATHS } from '../../src/routes.ts';
+import { visiblePages } from '../../src/lib/pages.ts';
 import { describe, expect, it } from 'vitest';
 import en from '../../lang/en.json' with { type: 'json' };
 import pl from '../../lang/pl.json' with { type: 'json' };
