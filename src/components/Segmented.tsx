@@ -1,45 +1,61 @@
 /**
- * A segmented control built from native radio buttons inside a fieldset, so
- * arrow keys, the legend and the checked state all work without scripting.
+ * A segmented control on Kobalte: one choice from a few, with an indicator
+ * that slides to the chosen key. Underneath it is a group of real radio
+ * buttons, so arrow keys, the group name and the checked state work as
+ * everywhere else; each radio covers its whole key, 44 px high.
  */
 
+import { SegmentedControl } from '@kobalte/core/segmented-control';
 import { For } from 'solid-js';
+import type { JSX } from 'solid-js';
 
 export interface SegmentOption<T extends string | number> {
   value: T;
   label: string;
 }
 
-let counter = 0;
+const COVER: JSX.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  margin: '0',
+  clip: 'auto',
+  'clip-path': 'none',
+  opacity: '0',
+};
 
 export function Segmented<T extends string | number>(props: {
   legend: string;
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  hideLegend?: boolean;
+  class?: string;
 }) {
-  counter += 1;
-  const name = `seg-${counter}`;
+  const pick = (raw: string) => {
+    const option = props.options.find((item) => String(item.value) === raw);
+    if (option) {
+      props.onChange(option.value);
+    }
+  };
   return (
-    <fieldset class="segmented">
-      <legend classList={{ 'visually-hidden': props.hideLegend }}>{props.legend}</legend>
-      <div class="segmented__options">
+    <SegmentedControl
+      class={`segmented ${props.class ?? ''}`}
+      value={String(props.value)}
+      onChange={pick}
+    >
+      <SegmentedControl.Label class="field__label">{props.legend}</SegmentedControl.Label>
+      <div class="segmented__options" role="presentation">
+        <SegmentedControl.Indicator class="segmented__indicator" />
         <For each={props.options}>
           {(option) => (
-            <label class="segmented__option">
-              <input
-                type="radio"
-                name={name}
-                value={String(option.value)}
-                checked={props.value === option.value}
-                onChange={() => props.onChange(option.value)}
-              />
-              <span>{option.label}</span>
-            </label>
+            <SegmentedControl.Item value={String(option.value)} class="segmented__option">
+              <SegmentedControl.ItemInput class="segmented__input" style={COVER} />
+              <SegmentedControl.ItemLabel class="segmented__label">
+                {option.label}
+              </SegmentedControl.ItemLabel>
+            </SegmentedControl.Item>
           )}
         </For>
       </div>
-    </fieldset>
+    </SegmentedControl>
   );
 }

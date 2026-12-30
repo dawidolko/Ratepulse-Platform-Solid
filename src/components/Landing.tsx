@@ -1,30 +1,38 @@
 /**
  * The home page above and below the rate board: the hero with live tiles,
- * the biggest movers, the gold band, how Ratepulse works, the data source
- * status, who it is for, the questions people ask, the support card and the
- * closing call to action. Every number comes from the saved snapshot or the
+ * the biggest movers with every rate as a second tab, the gold band, how
+ * Ratepulse works, the data source status, the questions people ask beside who
+ * it is for, the support card and the closing call to action. Every number comes from the saved snapshot or the
  * live NBP and ECB answer; nothing here is typed in by hand.
  */
 
+import { Tabs } from '@kobalte/core/tabs';
 import { For, Show, createMemo } from 'solid-js';
-import type { JSX } from 'solid-js';
 import { lang, t } from '../app-state.ts';
 import { BUYCOFFEE_URL, FAQ_KEYS, PATRONITE_URL, SPONSORS_URL } from '../config.ts';
 import type { Loaded, Meta } from '../lib/data.ts';
 import type { HistoryFile, WideSnapshot } from '../lib/board.ts';
 import { fileToSeries } from '../lib/board.ts';
 import { currencyName } from '../lib/currencies.ts';
-import { formatDate, formatMoney, formatRate, formatTime } from '../lib/format.ts';
+import {
+  formatDate,
+  formatMoney,
+  formatNumber,
+  formatRate,
+  formatTime,
+  unitFor,
+} from '../lib/format.ts';
 import type { Observation } from '../lib/stats.ts';
 import { latestChange, observations, shiftDate, sliceSince, windowContext } from '../lib/stats.ts';
 import { PATHS, currencyPath } from '../routes.ts';
 import { Change, direction } from './Change.tsx';
 import { CountUp } from './CountUp.tsx';
 import { Carousel } from './Carousel.tsx';
-import { ArrowIcon, BellIcon, CupIcon, HeartIcon, SwapIcon } from './Icons.tsx';
+import { ArrowIcon, CupIcon, HeartIcon } from './Icons.tsx';
 import { Photo } from './Photo.tsx';
 import { RangeBar } from './RangeBar.tsx';
 import { Sparkline } from './Sparkline.tsx';
+import { Questions } from './ui/Questions.tsx';
 
 export const STALE_AFTER_DAYS = 4;
 
@@ -133,7 +141,6 @@ export function Hero(props: { nbp: WideSnapshot | undefined; gold: HistoryFile |
       />
       <div class="landing__inner">
         <div class="landing__text">
-          <p class="landing__eyebrow">{t('home.eyebrow')}</p>
           <h1 id="page-title">{t('home.title')}</h1>
           <p class="landing__lede">{t('today.lede')}</p>
           <div class="landing__actions">
@@ -174,6 +181,7 @@ interface MoverRow {
   name: string;
   percent: number;
   value: number;
+  unit: number;
   series: Observation[];
 }
 
@@ -189,6 +197,7 @@ function moversOf(data: WideSnapshot): MoverRow[] {
         name: currencyName(lang, code, data.names?.[code]),
         percent: change.percent,
         value: change.latest.value,
+        unit: unitFor(change.latest.value),
         series: sliceSince(list, shiftDate(last.date, -30)),
       });
     }
@@ -196,45 +205,34 @@ function moversOf(data: WideSnapshot): MoverRow[] {
   return rows;
 }
 
-export function RateSlider(props: { nbp: WideSnapshot | undefined }) {
+function AllRates(props: { rows: MoverRow[]; date: string }) {
   const rows = createMemo(() =>
-    props.nbp ? moversOf(props.nbp).sort((a, b) => Math.abs(b.percent) - Math.abs(a.percent)) : [],
+    [...props.rows].sort((a, b) => Math.abs(b.percent) - Math.abs(a.percent)),
   );
   return (
-    <Show when={rows().length > 0}>
-      <section class="band band--slider" aria-labelledby="slider-title">
-        <div class="band__inner">
-          <Carousel
-            label={t('home.sliderLabel')}
-            prevLabel={t('carousel.prev')}
-            nextLabel={t('carousel.next')}
-            header={
-              <>
-                <h2 id="slider-title">{t('home.sliderTitle')}</h2>
-                <p class="muted">{t('home.sliderText', { count: rows().length })}</p>
-              </>
-            }
-          >
-            <ul class="tiles tiles--slider">
-              <For each={rows()}>
-                {(row) => (
-                  <Tile
-                    pair={`${row.code}/PLN`}
-                    name={row.name}
-                    value={row.value}
-                    format={(value) => formatRate(lang, value)}
-                    series={row.series}
-                    date={props.nbp?.last ?? ''}
-                    href={currencyPath(lang, row.code)}
-                    percent={row.percent}
-                  />
-                )}
-              </For>
-            </ul>
-          </Carousel>
-        </div>
-      </section>
-    </Show>
+    <Carousel
+      label={t('home.sliderLabel')}
+      prevLabel={t('carousel.prev')}
+      nextLabel={t('carousel.next')}
+      header={<p class="muted">{t('home.sliderText')}</p>}
+    >
+      <ul class="tiles tiles--slider">
+        <For each={rows()}>
+          {(row) => (
+            <Tile
+              pair={`${row.unit > 1 ? `${formatNumber(lang, row.unit, 0)} ` : ''}${row.code}/PLN`}
+              name={row.name}
+              value={row.value * row.unit}
+              format={(value) => formatRate(lang, value)}
+              series={row.series}
+              date={props.date}
+              href={currencyPath(lang, row.code)}
+              percent={row.percent}
+            />
+          )}
+        </For>
+      </ul>
+    </Carousel>
   );
 }
 
@@ -282,20 +280,36 @@ export function Movers(props: { nbp: WideSnapshot | undefined }) {
       <div class="band__inner">
         <h2 id="movers-title">{t('home.moversTitle')}</h2>
         <p class="muted">{t('home.moversText', { count: rows().length })}</p>
-        <div class="movers">
-          <MoverList
-            title={t('home.risers')}
-            empty={t('home.risersEmpty')}
-            rows={risers()}
-            kind="up"
-          />
-          <MoverList
-            title={t('home.fallers')}
-            empty={t('home.fallersEmpty')}
-            rows={fallers()}
-            kind="down"
-          />
-        </div>
+        <Tabs class="tabs" defaultValue="movers">
+          <Tabs.List class="tabs__list" aria-labelledby="movers-title">
+            <Tabs.Trigger class="tabs__trigger" value="movers">
+              {t('home.tab.movers')}
+            </Tabs.Trigger>
+            <Tabs.Trigger class="tabs__trigger" value="all">
+              {t('home.tab.all')}
+            </Tabs.Trigger>
+            <Tabs.Indicator class="tabs__indicator" />
+          </Tabs.List>
+          <Tabs.Content class="tabs__panel" value="movers">
+            <div class="movers">
+              <MoverList
+                title={t('home.risers')}
+                empty={t('home.risersEmpty')}
+                rows={risers()}
+                kind="up"
+              />
+              <MoverList
+                title={t('home.fallers')}
+                empty={t('home.fallersEmpty')}
+                rows={fallers()}
+                kind="down"
+              />
+            </div>
+          </Tabs.Content>
+          <Tabs.Content class="tabs__panel" value="all">
+            <AllRates rows={rows()} date={props.nbp?.last ?? ''} />
+          </Tabs.Content>
+        </Tabs>
       </div>
     </section>
   );
@@ -329,7 +343,7 @@ export function GoldBand(props: { gold: Loaded<HistoryFile> | undefined }) {
                 </p>
                 <div class="gold-band__range">
                   <h3>{t('context.window', { days: 90 })}</h3>
-                  <RangeBar context={context()} scale={1} />
+                  <RangeBar context={context()} digits={2} />
                 </div>
               </>
             )}
@@ -354,28 +368,20 @@ export function GoldBand(props: { gold: Loaded<HistoryFile> | undefined }) {
   );
 }
 
-function StepIcon(props: { children: JSX.Element }) {
-  return <span class="step__icon">{props.children}</span>;
-}
-
 export function HowItWorks() {
-  const steps = [
-    { key: 'pick', icon: <SwapIcon size={20} /> },
-    { key: 'context', icon: <ArrowIcon direction="up" size={20} /> },
-    { key: 'watch', icon: <BellIcon size={20} /> },
-  ];
   return (
     <section class="band" aria-labelledby="how-title">
       <div class="band__inner">
         <h2 id="how-title">{t('home.howTitle')}</h2>
         <ol class="steps">
-          <For each={steps}>
-            {(step, index) => (
+          <For each={['pick', 'context', 'watch']}>
+            {(key, index) => (
               <li class="step">
-                <StepIcon>{step.icon}</StepIcon>
-                <p class="step__number">{t('home.step', { number: index() + 1 })}</p>
-                <h3>{t(`home.step.${step.key}.title`)}</h3>
-                <p>{t(`home.step.${step.key}.text`)}</p>
+                <span class="step__number" aria-hidden="true">
+                  {index() + 1}
+                </span>
+                <h3>{t(`home.step.${key}.title`)}</h3>
+                <p>{t(`home.step.${key}.text`)}</p>
               </li>
             )}
           </For>
@@ -413,7 +419,7 @@ export function SourceStatus(props: { meta: Meta | undefined }) {
         <h2 id="status-title">{t('home.statusTitle')}</h2>
         <p class="muted">{t('home.statusText', { days: STALE_AFTER_DAYS })}</p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="status-title">
-          <table class="data-table">
+          <table class="data-table data-table--stack">
             <caption class="visually-hidden">{t('home.statusCaption')}</caption>
             <thead>
               <tr>
@@ -428,12 +434,12 @@ export function SourceStatus(props: { meta: Meta | undefined }) {
                 {(row) => (
                   <tr>
                     <th scope="row">{row.name}</th>
-                    <td>{formatDate(lang, row.item.last)}</td>
-                    <td>
+                    <td data-label={t('home.status.last')}>{formatDate(lang, row.item.last)}</td>
+                    <td data-label={t('home.status.saved')}>
                       {formatDate(lang, row.item.fetchedAt.slice(0, 10))},{' '}
                       {formatTime(lang, new Date(row.item.fetchedAt))}
                     </td>
-                    <td>
+                    <td data-label={t('home.status.state')}>
                       <span
                         class="badge"
                         classList={{ 'badge--stale': isStale(row.item.fetchedAt) }}
@@ -454,42 +460,33 @@ export function SourceStatus(props: { meta: Meta | undefined }) {
   );
 }
 
-export function Audience() {
-  const people = ['travellers', 'business', 'savers'];
+export function AudienceAndFaq() {
   return (
-    <section class="band" aria-labelledby="for-title">
-      <div class="band__inner">
-        <h2 id="for-title">{t('home.forTitle')}</h2>
-        <ul class="cards">
-          <For each={people}>
-            {(key) => (
-              <li class="card">
-                <h3>{t(`home.for.${key}.title`)}</h3>
-                <p>{t(`home.for.${key}.text`)}</p>
-              </li>
-            )}
-          </For>
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-export function Faq() {
-  return (
-    <section class="band" aria-labelledby="faq-title">
-      <div class="band__inner faq">
-        <h2 id="faq-title">{t('home.faqTitle')}</h2>
-        <div class="faq__list">
-          <For each={FAQ_KEYS}>
-            {(key) => (
-              <details class="faq__item">
-                <summary>{t(`home.faq.${key}.q`)}</summary>
-                <p>{t(`home.faq.${key}.a`)}</p>
-              </details>
-            )}
-          </For>
-        </div>
+    <section class="band">
+      <div class="band__inner band__inner--split">
+        <section aria-labelledby="faq-title">
+          <h2 id="faq-title">{t('home.faqTitle')}</h2>
+          <Questions
+            items={FAQ_KEYS.map((key) => ({
+              key,
+              question: t(`home.faq.${key}.q`),
+              answer: t(`home.faq.${key}.a`),
+            }))}
+          />
+        </section>
+        <section aria-labelledby="for-title">
+          <h2 id="for-title">{t('home.forTitle')}</h2>
+          <dl class="audience">
+            <For each={['travellers', 'business', 'savers']}>
+              {(key) => (
+                <div>
+                  <dt>{t(`home.for.${key}.title`)}</dt>
+                  <dd>{t(`home.for.${key}.text`)}</dd>
+                </div>
+              )}
+            </For>
+          </dl>
+        </section>
       </div>
     </section>
   );

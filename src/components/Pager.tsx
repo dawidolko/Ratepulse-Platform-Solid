@@ -8,28 +8,19 @@
 
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import { t } from '../app-state.ts';
+import { readParam, writeParam } from '../lib/address.ts';
 import { visiblePages } from '../lib/pages.ts';
+import { SelectField } from './ui/SelectField.tsx';
 
 export const PAGE_SIZES = [10, 25, 50];
 
 function readNumber(key: string, fallback: number): number {
-  const raw = Number(new URLSearchParams(window.location.search).get(key));
+  const raw = Number(readParam(key));
   return Number.isInteger(raw) && raw > 0 ? raw : fallback;
 }
 
 function writeNumber(key: string, value: number, fallback: number): void {
-  const params = new URLSearchParams(window.location.search);
-  if (value === fallback) {
-    params.delete(key);
-  } else {
-    params.set(key, String(value));
-  }
-  const query = params.toString();
-  window.history.replaceState(
-    null,
-    '',
-    `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
-  );
+  writeParam(key, value === fallback ? null : String(value));
 }
 
 export function createPager(prefix: string, total: () => number, defaultSize = 10) {
@@ -58,7 +49,7 @@ export function createPager(prefix: string, total: () => number, defaultSize = 1
 
 export type Pager = ReturnType<typeof createPager>;
 
-export function Pager(props: { pager: Pager; id: string; label: string }) {
+export function Pager(props: { pager: Pager; label: string }) {
   const pager = () => props.pager;
   return (
     <Show when={pager().total() > PAGE_SIZES[0]!}>
@@ -66,21 +57,13 @@ export function Pager(props: { pager: Pager; id: string; label: string }) {
         <p class="pager__status" aria-live="polite">
           {t('pager.showing', { from: pager().from(), to: pager().to(), total: pager().total() })}
         </p>
-        <div class="pager__size field">
-          <label for={`${props.id}-size`}>{t('pager.size')}</label>
-          <select
-            id={`${props.id}-size`}
-            onChange={(event) => pager().setSize(Number(event.currentTarget.value))}
-          >
-            <For each={PAGE_SIZES}>
-              {(option) => (
-                <option value={option} selected={option === pager().size()}>
-                  {option}
-                </option>
-              )}
-            </For>
-          </select>
-        </div>
+        <SelectField
+          class="pager__size"
+          label={t('pager.size')}
+          value={String(pager().size())}
+          options={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+          onChange={(value) => pager().setSize(Number(value))}
+        />
         <ul class="pager__pages">
           <li>
             <button

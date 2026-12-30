@@ -12,6 +12,7 @@ import { MonthlyTable } from '../components/MonthlyTable.tsx';
 import { RangeBar } from '../components/RangeBar.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
+import { HelpTip } from '../components/ui/HelpTip.tsx';
 import { fileToSeries } from '../lib/board.ts';
 import { loadGold, loadHistory, loadNbpRecent } from '../lib/data.ts';
 import { formatDate, formatMoney, formatNumber } from '../lib/format.ts';
@@ -88,15 +89,26 @@ export function GoldPage() {
                 <thead>
                   <tr>
                     <td />
-                    <th scope="col">PLN</th>
-                    <th scope="col">EUR</th>
+                    <th scope="col" class="num">
+                      PLN
+                    </th>
+                    <th scope="col" class="num">
+                      EUR
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <For each={['g', 'oz'] as GoldUnit[]}>
                     {(row) => (
                       <tr>
-                        <th scope="row">{t(`gold.unit.${row}`)}</th>
+                        <th scope="row">
+                          <span class="with-help">
+                            {t(`gold.unit.${row}`)}
+                            <Show when={row === 'oz'}>
+                              <HelpTip term="ounce" />
+                            </Show>
+                          </span>
+                        </th>
                         <td class="num quote-matrix__value">
                           {formatMoney(lang, perUnit(today().latest.value, row), 'PLN')}
                         </td>
@@ -163,6 +175,7 @@ export function GoldPage() {
             onChange={setUnit}
           />
           <Segmented
+            class="segmented--range"
             legend={t('history.range')}
             options={(Object.keys(RANGE_DAYS) as RangeKey[])
               .filter((key) => key !== '10y')

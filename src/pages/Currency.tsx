@@ -2,21 +2,30 @@
  * One currency against the złoty: today's NBP mid rate with its context in
  * the last 30, 90 and 365 days, the NBP buy and sell rates from table C with
  * a plain answer to "is today a good day to buy", the ECB reference rate for
- * comparison, and the last year as a chart.
+ * comparison, and the last 30, 90 or 365 days as a chart.
  */
 
-import { For, Show, createMemo, createResource } from 'solid-js';
+import { For, Show, createMemo, createResource, createSignal } from 'solid-js';
 import { lang, route, t } from '../app-state.ts';
 import { Change } from '../components/Change.tsx';
 import { Chart } from '../components/Chart.tsx';
 import { MonthlyTable } from '../components/MonthlyTable.tsx';
 import { RangeBar } from '../components/RangeBar.tsx';
+import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
+import { HelpTip } from '../components/ui/HelpTip.tsx';
 import { ecbPrices } from '../lib/board.ts';
 import { currencyName } from '../lib/currencies.ts';
 import { loadEcbRecent, loadNbpBidAsk, loadNbpRecent } from '../lib/data.ts';
 import { formatDate, formatNumber, formatPercent, formatRate, unitFor } from '../lib/format.ts';
-import { latestChange, observations, valueOn, windowContext } from '../lib/stats.ts';
+import {
+  latestChange,
+  observations,
+  shiftDate,
+  sliceSince,
+  valueOn,
+  windowContext,
+} from '../lib/stats.ts';
 import { PATHS } from '../routes.ts';
 import { NotFoundPage } from './Static.tsx';
 
@@ -34,6 +43,12 @@ export function CurrencyPage() {
   const change = createMemo(() => {
     const list = series();
     return list ? latestChange(list) : null;
+  });
+  const [days, setDays] = createSignal<30 | 90 | 365>(365);
+  const shown = createMemo(() => {
+    const list = series() ?? [];
+    const last = list.at(-1);
+    return last ? sliceSince(list, shiftDate(last.date, -days())) : [];
   });
   const scale = () => unitFor(change()?.latest.value ?? 1);
   const name = () => currencyName(lang, code, nbp()?.data.names?.[code]);
@@ -91,17 +106,20 @@ export function CurrencyPage() {
               <h2 id="quote-title" class="visually-hidden">
                 {t('currency.quoteTitle')}
               </h2>
-              <p class="hero__pair">
-                {scale() > 1 ? `${formatNumber(lang, scale(), 0)} ` : ''}
-                {code} = PLN
+              <p class="hero__rate">
+                <span class="hero__unit">
+                  {formatNumber(lang, scale(), 0)} {code} ={' '}
+                </span>
+                {formatRate(lang, today().latest.value * scale())}
+                <span class="hero__unit"> PLN</span>
               </p>
-              <p class="hero__rate">{formatRate(lang, today().latest.value * scale())}</p>
               <p class="hero__meta">
                 <Change percent={today().percent} />
-                <span>{t('today.sinceLast')}</span>
-              </p>
-              <p class="hero__date">
-                {t('today.fixing', { date: formatDate(lang, today().latest.date) })}
+                <span>
+                  {t('today.sinceLast')}.{' '}
+                  {t('today.fixing', { date: formatDate(lang, today().latest.date) })}{' '}
+                  <HelpTip term="mid" />
+                </span>
               </p>
               <div class="context-grid">
                 <For each={[30, 90, 365]}>
@@ -140,7 +158,9 @@ export function CurrencyPage() {
                       <dd>{formatRate(lang, c().bid.value * scale())}</dd>
                     </div>
                     <div>
-                      <dt>{t('currency.spread')}</dt>
+                      <dt class="with-help">
+                        {t('currency.spread')} <HelpTip term="spread" />
+                      </dt>
                       <dd>
                         {formatPercent(
                           lang,
@@ -190,11 +210,24 @@ export function CurrencyPage() {
 
             <section class="panel" aria-labelledby="year-title">
               <h2 id="year-title">{t('currency.yearTitle', { code })}</h2>
+              <div class="controls">
+                <Segmented
+                  class="segmented--range"
+                  legend={t('history.range')}
+                  options={[
+                    { value: 30, label: t('window.30') },
+                    { value: 90, label: t('window.90') },
+                    { value: 365, label: t('window.365') },
+                  ]}
+                  value={days()}
+                  onChange={setDays}
+                />
+              </div>
               <Chart
                 series={[
                   {
                     name: `${code}/PLN`,
-                    data: (series() ?? []).map((point) => ({
+                    data: shown().map((point) => ({
                       date: point.date,
                       value: point.value * scale(),
                     })),
@@ -202,9 +235,9 @@ export function CurrencyPage() {
                 ]}
                 label={t('currency.chartLabel', {
                   code,
-                  from: formatDate(lang, series()?.[0]?.date ?? ''),
+                  from: formatDate(lang, shown()[0]?.date ?? ''),
                   to: formatDate(lang, today().latest.date),
-                  start: formatRate(lang, (series()?.[0]?.value ?? 0) * scale()),
+                  start: formatRate(lang, (shown()[0]?.value ?? 0) * scale()),
                   end: formatRate(lang, today().latest.value * scale()),
                 })}
                 format={(value) => formatRate(lang, value)}

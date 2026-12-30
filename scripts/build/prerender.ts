@@ -9,7 +9,8 @@
  * JSON-LD and a <noscript> fallback with real rates from the snapshot. The home
  * page preloads the hero photo and inner pages preload the header photo.
  * Inner pages carry a BreadcrumbList built from the same trail as the visible
- * breadcrumb, and the home page an FAQPage built from its visible questions.
+ * breadcrumb, and the home page an FAQPage built from its visible questions,
+ * which are also written out in its fallback.
  * Currency titles and descriptions take the longest wording that fits the
  * search snippet (60 and 160 characters). It
  * also writes 404.html, sitemap.xml (lastmod is the data date for pages that
@@ -143,6 +144,14 @@ function ratesFallback(lang: Lang, wide: Wide, codes: string[]): string {
     })
     .join('');
   return `<table><caption>${escapeHtml(translate(lang, 'noscript.rates', { date: formatDate(lang, wide.last) }))}</caption><tbody>${rows}</tbody></table>`;
+}
+
+function questionsFallback(lang: Lang): string {
+  const items = FAQ_KEYS.map(
+    (key) =>
+      `<dt>${escapeHtml(translate(lang, `home.faq.${key}.q`))}</dt><dd>${escapeHtml(translate(lang, `home.faq.${key}.a`))}</dd>`,
+  ).join('');
+  return `<h2>${escapeHtml(translate(lang, 'home.faqTitle'))}</h2><dl>${items}</dl>`;
 }
 
 function fitting(
@@ -488,7 +497,11 @@ async function main(): Promise<void> {
         return [];
       },
       fallback: (lang) =>
-        page === 'today' || page === 'history' ? ratesFallback(lang, wide, majors) : '',
+        page === 'today'
+          ? ratesFallback(lang, wide, majors) + questionsFallback(lang)
+          : page === 'history'
+            ? ratesFallback(lang, wide, majors)
+            : '',
       changefreq: page === 'today' || page === 'gold' ? 'daily' : 'weekly',
       priority:
         page === 'today' ? '1.0' : ['history', 'gold', 'trip'].includes(page) ? '0.8' : '0.5',

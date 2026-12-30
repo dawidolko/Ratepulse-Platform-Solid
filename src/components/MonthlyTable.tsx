@@ -54,7 +54,7 @@ export function MonthlyTable(props: {
           </tbody>
         </table>
       </div>
-      <Pager pager={pager} id={id()} label={t('pager.label', { name: props.caption })} />
+      <Pager pager={pager} label={t('pager.label', { name: props.caption })} />
     </details>
   );
 }

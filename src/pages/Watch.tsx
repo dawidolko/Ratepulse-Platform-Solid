@@ -106,15 +106,8 @@ export function WatchPage() {
       </section>
 
       <div class="trip">
-        <form class="panel" onSubmit={add} novalidate>
-          <h2>{t('watch.formTitle')}</h2>
-          <CurrencySelect
-            id="watch-base"
-            label={t('watch.base')}
-            codes={baseOptions(ecb()?.data ?? null)}
-            value={base()}
-            onChange={setBase}
-          />
+        <form class="panel trip__form" onSubmit={add} novalidate>
+          <h2 class="trip__wide">{t('watch.formTitle')}</h2>
           <CurrencySelect
             id="watch-code"
             label={t('watch.code')}
@@ -125,6 +118,13 @@ export function WatchPage() {
               setTouched(false);
             }}
           />
+          <CurrencySelect
+            id="watch-base"
+            label={t('watch.base')}
+            codes={baseOptions(ecb()?.data ?? null)}
+            value={base()}
+            onChange={setBase}
+          />
           <Segmented
             legend={t('watch.direction')}
             options={[
@@ -134,8 +134,10 @@ export function WatchPage() {
             value={direction()}
             onChange={setDirection}
           />
-          <div class="field">
-            <label for="watch-level">{t('watch.level', { code: code(), base: base() })}</label>
+          <div class="field trip__wide">
+            <label class="field__label" for="watch-level">
+              {t('watch.level', { code: code(), base: base() })}
+            </label>
             <input
               id="watch-level"
               type="text"
@@ -171,7 +173,7 @@ export function WatchPage() {
             <BellIcon size={16} />
             <span>{t('watch.add')}</span>
           </button>
-          <p class="status" role="status">
+          <p class="status trip__wide" role="status">
             {message()}
           </p>
         </form>
@@ -182,7 +184,7 @@ export function WatchPage() {
           </h2>
           <Show when={watches().length > 0} fallback={<p class="state">{t('watch.empty')}</p>}>
             <div class="table-scroll" tabindex="0" role="region" aria-labelledby="watch-list-title">
-              <table class="data-table">
+              <table class="data-table data-table--stack">
                 <caption class="visually-hidden">{t('watch.listCaption')}</caption>
                 <thead>
                   <tr>
@@ -211,14 +213,14 @@ export function WatchPage() {
                             {watch.code}/{watch.base}
                             <span class="code-name"> {currencyName(lang, watch.code)}</span>
                           </th>
-                          <td>
+                          <td data-label={t('watch.col.condition')}>
                             {t(`watch.condition.${watch.direction}`)}{' '}
                             {formatRate(lang, watch.level)}
                           </td>
-                          <td class="num">
+                          <td class="num" data-label={t('watch.col.current')}>
                             {price() ? formatRate(lang, price()?.value ?? 0) : '–'}
                           </td>
-                          <td>
+                          <td data-label={t('watch.col.state')}>
                             <Show
                               when={crossed()}
                               fallback={<span class="tag">{t('watch.waiting')}</span>}

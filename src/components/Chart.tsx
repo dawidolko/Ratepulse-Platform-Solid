@@ -95,6 +95,23 @@ export function Chart(props: ChartProps) {
                 height: 24,
                 bottom: 8,
                 borderColor: line,
+                backgroundColor: 'transparent',
+                fillerColor: cssVar('--accent-tint'),
+                dataBackground: {
+                  lineStyle: { color: ink, opacity: 0.6 },
+                  areaStyle: { color: line, opacity: 0.6 },
+                },
+                selectedDataBackground: {
+                  lineStyle: { color: cssVar('--accent') },
+                  areaStyle: { color: cssVar('--accent-tint'), opacity: 1 },
+                },
+                handleStyle: { color: panel, borderColor: cssVar('--accent') },
+                moveHandleStyle: { color: line },
+                emphasis: {
+                  handleStyle: { color: panel, borderColor: cssVar('--ink') },
+                  moveHandleStyle: { color: ink },
+                },
+                brushStyle: { color: cssVar('--accent-tint') },
                 textStyle: { color: ink },
                 labelFormatter: (value: number) =>
                   formatDate(lang, new Date(value).toISOString().slice(0, 10), 'short'),
@@ -165,19 +182,19 @@ export function Chart(props: ChartProps) {
       <div class="chart-tools" role="group" aria-label={t('chart.controls')}>
         <button type="button" class="chart-tool" onClick={() => zoomBy(0.5)}>
           <PlusIcon size={16} />
-          <span>{t('chart.zoomIn')}</span>
+          <span class="chart-tool__label">{t('chart.zoomIn')}</span>
         </button>
         <button type="button" class="chart-tool" onClick={() => zoomBy(2)}>
           <MinusIcon size={16} />
-          <span>{t('chart.zoomOut')}</span>
+          <span class="chart-tool__label">{t('chart.zoomOut')}</span>
         </button>
         <button type="button" class="chart-tool" onClick={reset}>
           <ResetIcon size={16} />
-          <span>{t('chart.reset')}</span>
+          <span class="chart-tool__label">{t('chart.reset')}</span>
         </button>
         <button type="button" class="chart-tool" onClick={fullscreen}>
           <ExpandIcon size={16} />
-          <span>{t('chart.fullscreen')}</span>
+          <span class="chart-tool__label">{t('chart.fullscreen')}</span>
         </button>
       </div>
       <div

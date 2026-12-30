@@ -39,9 +39,7 @@ export function RangeBar(props: {
               {format(context().max.value * scale())}
             </span>
           </div>
-          <p class="range__verdict">
-            {t(`context.standing.${standing(context())}`, { days: context().days })}
-          </p>
+          <p class="range__verdict">{t(`context.standing.${standing(context())}`)}</p>
         </div>
       )}
     </Show>

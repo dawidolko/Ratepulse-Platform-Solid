@@ -2,25 +2,26 @@
  * The page frame: skip link, header with navigation, the support pill and one
  * toolbar of equal cells (base currency, language, theme), the main landmark
  * opened by the ticker, and the footer with sources, the support block, the
- * time of the last data update and the back-to-top and install buttons. The
+ * time of the last data update and the back-to-top and install buttons. Below
+ * 1000 px the navigation is a drawer (Kobalte dialog: focus stays inside,
+ * Escape closes it, focus returns to the menu button). Pages with many
+ * sections have a side column; the tools use the full width. The
  * install button stays hidden until public/pwa.js marks the page installable
  * in <html data-pwa>.
  */
 
 import type { JSX } from 'solid-js';
-import { For, Show, createResource, createSignal, onCleanup, onMount } from 'solid-js';
+import { Dialog } from '@kobalte/core/dialog';
+import { For, Show, createMemo, createResource, createSignal, onCleanup, onMount } from 'solid-js';
 import { base, chooseBase, lang, route, t } from '../app-state.ts';
 import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL } from '../config.ts';
 import { baseOptions } from '../lib/board.ts';
-import { currencyName } from '../lib/currencies.ts';
 import { loadEcbRecent, loadMeta, loadNbpRecent } from '../lib/data.ts';
 import { formatDate } from '../lib/format.ts';
 import { setTheme, theme } from '../lib/theme.ts';
 import { NAV_PAGES, PATHS, pathFor } from '../routes.ts';
-import type { StaticPage } from '../routes.ts';
-import type { Lang } from '../routes.ts';
+import type { Lang, PageId, StaticPage } from '../routes.ts';
 import {
-  ChevronIcon,
   CloseIcon,
   DownloadIcon,
   HeartIcon,
@@ -31,14 +32,18 @@ import {
   UpIcon,
 } from './Icons.tsx';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
+import { currencyGroups } from './CurrencySelect.tsx';
 import { CurrencySidebar } from './CurrencySidebar.tsx';
 import { isStale } from './Landing.tsx';
 import { NextSteps } from './NextSteps.tsx';
 import { OnThisPage } from './OnThisPage.tsx';
 import { MenuSupport, NavSupport, SupportBlock } from './Support.tsx';
 import { Ticker } from './Ticker.tsx';
+import { Picker } from './ui/Picker.tsx';
 
 const EXTRA_PAGES: StaticPage[] = ['data', 'accessibility', 'support'];
+
+const SIDEBAR_PAGES = new Set<PageId>(['currency', 'data', 'accessibility']);
 
 function otherLang(): Lang {
   return lang === 'pl' ? 'en' : 'pl';
@@ -50,27 +55,20 @@ function BaseSelect() {
     const list = baseOptions(ecb()?.data ?? null);
     return list.includes(base()) ? list : [base(), ...list];
   };
+  const groups = createMemo(() => currencyGroups(codes()));
   return (
-    <div class="tool tool--select" title={t('header.baseHint')}>
-      <span class="tool__value" aria-hidden="true">
-        {base()}
-      </span>
-      <ChevronIcon direction="down" size={14} class="tool__chevron" />
-      <select
-        id="header-base"
-        aria-label={t('header.base')}
-        value={base()}
-        onChange={(event) => chooseBase(event.currentTarget.value)}
-      >
-        <For each={codes()}>
-          {(code) => (
-            <option value={code} selected={code === base()}>
-              {code} {currencyName(lang, code)}
-            </option>
-          )}
-        </For>
-      </select>
-    </div>
+    <Picker
+      id="header-base"
+      class="tool tool--select"
+      label={`${t('header.base')}: ${base()}`}
+      title={t('header.baseHint')}
+      placeholder={t('picker.search')}
+      groups={groups()}
+      value={base()}
+      onPick={chooseBase}
+    >
+      <span class="tool__value">{base()}</span>
+    </Picker>
   );
 }
 
@@ -101,70 +99,16 @@ function ThemeToggle() {
   );
 }
 
-function focusableIn(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(
-    (element) => element.offsetParent !== null || element === document.activeElement,
-  );
-}
-
-function setPageInert(inert: boolean): void {
-  for (const selector of ['#main', '.footer', '.skip-link', '.header__bar']) {
-    document.querySelector(selector)?.toggleAttribute('inert', inert);
-  }
-}
-
 function Header() {
   const [open, setOpen] = createSignal(false);
-  let drawer: HTMLElement | undefined;
-  const close = (restoreFocus: boolean) => {
-    setOpen(false);
-    setPageInert(false);
-    if (restoreFocus) {
-      document.getElementById('menu-button')?.focus();
+  const wide = window.matchMedia('(min-width: 1000px)');
+  const closeOnWide = () => {
+    if (wide.matches) {
+      setOpen(false);
     }
   };
-  const openDrawer = () => {
-    setOpen(true);
-    setPageInert(true);
-    queueMicrotask(() => (drawer ? focusableIn(drawer)[0]?.focus() : undefined));
-  };
-  const onKey = (event: KeyboardEvent) => {
-    if (!open() || !drawer) {
-      return;
-    }
-    if (event.key === 'Escape') {
-      close(true);
-      return;
-    }
-    if (event.key === 'Tab') {
-      const items = focusableIn(drawer);
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) {
-        return;
-      }
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-  };
-  const onResize = () => {
-    if (open() && window.matchMedia('(min-width: 1000px)').matches) {
-      close(false);
-    }
-  };
-  onMount(() => {
-    document.addEventListener('keydown', onKey);
-    window.addEventListener('resize', onResize);
-  });
-  onCleanup(() => {
-    document.removeEventListener('keydown', onKey);
-    window.removeEventListener('resize', onResize);
-  });
+  onMount(() => wide.addEventListener('change', closeOnWide));
+  onCleanup(() => wide.removeEventListener('change', closeOnWide));
   return (
     <header class="header">
       <div class="header__inner header__bar">
@@ -183,59 +127,47 @@ function Header() {
             <LanguageLink />
             <ThemeToggle />
           </div>
-          <button
-            id="menu-button"
-            type="button"
-            class="tool header__menu"
-            aria-expanded={open()}
-            aria-controls="site-drawer"
-            onClick={openDrawer}
-          >
-            <MenuIcon size={18} />
-            <span class="header__menu-label">{t('header.menu')}</span>
-          </button>
+          <Dialog open={open()} onOpenChange={setOpen}>
+            <Dialog.Trigger id="menu-button" class="tool header__menu">
+              <MenuIcon size={18} />
+              <span class="header__menu-label">{t('header.menu')}</span>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay class="drawer__backdrop" />
+              <Dialog.Content id="site-drawer" class="drawer__panel">
+                <div class="drawer__head">
+                  <Dialog.Title class="drawer__title">{t('header.menu')}</Dialog.Title>
+                  <Dialog.CloseButton
+                    class="tool drawer__close"
+                    aria-label={t('header.close')}
+                    title={t('header.close')}
+                  >
+                    <CloseIcon size={18} />
+                  </Dialog.CloseButton>
+                </div>
+                <nav class="drawer__nav" aria-label={t('header.nav')}>
+                  <NavLinks />
+                  <ul class="drawer__extra">
+                    <For each={EXTRA_PAGES}>
+                      {(page) => (
+                        <li>
+                          <a
+                            href={PATHS[page][lang]}
+                            aria-current={route.page === page ? 'page' : undefined}
+                          >
+                            {t(`nav.${page}`)}
+                          </a>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                </nav>
+                <MenuSupport />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog>
         </div>
       </div>
-      <Show when={open()}>
-        <div class="drawer">
-          <button
-            type="button"
-            class="drawer__backdrop"
-            tabindex="-1"
-            aria-hidden="true"
-            onClick={() => close(true)}
-          />
-          <nav
-            id="site-drawer"
-            class="drawer__panel"
-            aria-label={t('header.nav')}
-            ref={(element) => {
-              drawer = element;
-            }}
-          >
-            <button type="button" class="tool drawer__close" onClick={() => close(true)}>
-              <CloseIcon size={18} />
-              <span>{t('header.close')}</span>
-            </button>
-            <NavLinks />
-            <ul class="drawer__extra">
-              <For each={EXTRA_PAGES}>
-                {(page) => (
-                  <li>
-                    <a
-                      href={PATHS[page][lang]}
-                      aria-current={route.page === page ? 'page' : undefined}
-                    >
-                      {t(`nav.${page}`)}
-                    </a>
-                  </li>
-                )}
-              </For>
-            </ul>
-            <MenuSupport />
-          </nav>
-        </div>
-      </Show>
     </header>
   );
 }
@@ -376,14 +308,16 @@ export function Layout(props: { children: JSX.Element }) {
         <Show
           when={route.page === 'today'}
           fallback={
-            <div class="container with-sidebar">
-              <aside class="side">
-                <OnThisPage />
-                <Show when={route.page === 'currency'}>
-                  <CurrencyAside />
-                </Show>
-              </aside>
-              <div class={`with-sidebar__main page-${route.page}`}>
+            <div class="container" classList={{ 'with-sidebar': SIDEBAR_PAGES.has(route.page) }}>
+              <Show when={SIDEBAR_PAGES.has(route.page)}>
+                <aside class={`side side--${route.page}`}>
+                  <OnThisPage />
+                  <Show when={route.page === 'currency'}>
+                    <CurrencyAside />
+                  </Show>
+                </aside>
+              </Show>
+              <div class={`page page-${route.page}`}>
                 <Breadcrumbs />
                 {props.children}
                 <NextSteps />

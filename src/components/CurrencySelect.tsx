@@ -1,11 +1,22 @@
 /**
- * A labelled native select of currencies, each shown as its code and its
- * name in the page language.
+ * A labelled, searchable currency field: the button shows the code and the
+ * name in the page language, the popover lists the main currencies first and
+ * the rest by code.
  */
 
-import { For } from 'solid-js';
-import { lang } from '../app-state.ts';
-import { currencyName } from '../lib/currencies.ts';
+import { createMemo } from 'solid-js';
+import { lang, t } from '../app-state.ts';
+import { currencyName, currencyOption, mainFirst } from '../lib/currencies.ts';
+import type { OptionGroup } from '../lib/currencies.ts';
+import { Picker } from './ui/Picker.tsx';
+
+export function currencyGroups(codes: string[]): OptionGroup[] {
+  const { main, other } = mainFirst(codes);
+  return [
+    { label: t('picker.main'), options: main.map((code) => currencyOption(lang, code)) },
+    { label: t('picker.other'), options: other.map((code) => currencyOption(lang, code)) },
+  ];
+}
 
 export function CurrencySelect(props: {
   id: string;
@@ -13,30 +24,26 @@ export function CurrencySelect(props: {
   codes: string[];
   value: string;
   onChange: (code: string) => void;
-  hint?: string;
 }) {
+  const groups = createMemo(() => currencyGroups(props.codes));
   return (
     <div class="field">
-      <label for={props.id}>{props.label}</label>
-      <select
+      <span class="field__label" id={`${props.id}-label`}>
+        {props.label}
+      </span>
+      <Picker
         id={props.id}
+        label={props.label}
+        labelledBy={`${props.id}-label`}
+        placeholder={t('picker.search')}
+        groups={groups()}
         value={props.value}
-        aria-describedby={props.hint ? `${props.id}-hint` : undefined}
-        onChange={(event) => props.onChange(event.currentTarget.value)}
+        onPick={props.onChange}
       >
-        <For each={props.codes}>
-          {(code) => (
-            <option value={code} selected={code === props.value}>
-              {code} {currencyName(lang, code)}
-            </option>
-          )}
-        </For>
-      </select>
-      {props.hint ? (
-        <p class="field__hint" id={`${props.id}-hint`}>
-          {props.hint}
-        </p>
-      ) : null}
+        <span class="picker__value">
+          <span class="code">{props.value}</span> {currencyName(lang, props.value)}
+        </span>
+      </Picker>
     </div>
   );
 }

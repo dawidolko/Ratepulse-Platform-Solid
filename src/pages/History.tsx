@@ -3,16 +3,20 @@
  * the first published rate (2002 for NBP, 1999 for the ECB). Range buttons
  * and the chart's zoom narrow the view; with more than one currency the
  * chart can switch to the change in percent from the start of the range.
- * The selection is kept in the address, so a view can be shared.
+ * Picking a currency adds it at once. The selection is kept in the address,
+ * so a view can be shared.
  */
 
 import { For, Show, createEffect, createMemo, createResource, createSignal, on } from 'solid-js';
 import { base, lang, t } from '../app-state.ts';
 import { Chart } from '../components/Chart.tsx';
+import { currencyGroups } from '../components/CurrencySelect.tsx';
+import { CloseIcon, PlusIcon } from '../components/Icons.tsx';
 import { MonthlyTable } from '../components/MonthlyTable.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
 import { Change } from '../components/Change.tsx';
+import { Picker } from '../components/ui/Picker.tsx';
 import { NBP_BASE, crossSeries, fileToSeries } from '../lib/board.ts';
 import type { HistoryFile } from '../lib/board.ts';
 import { currencyName } from '../lib/currencies.ts';
@@ -75,7 +79,6 @@ export function HistoryPage() {
   );
   const [nbp] = createResource(loadNbpRecent);
   const [ecb] = createResource(loadEcbRecent);
-  const [candidate, setCandidate] = createSignal('');
 
   const available = createMemo(() => {
     const list =
@@ -97,13 +100,6 @@ export function HistoryPage() {
     params.set('c', codes().join(','));
     params.set('range', range());
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
-  });
-
-  createEffect(() => {
-    const first = addable()[0] ?? '';
-    if (!addable().includes(candidate())) {
-      setCandidate(first);
-    }
   });
 
   const visible = createMemo(() => {
@@ -148,9 +144,8 @@ export function HistoryPage() {
       { defer: true },
     ),
   );
-  const addCode = () => {
-    const code = candidate();
-    if (code && !codes().includes(code) && codes().length < MAX_CODES) {
+  const addCode = (code: string) => {
+    if (!codes().includes(code) && codes().length < MAX_CODES) {
       setCodes([...codes(), code]);
       setMode('change');
     }
@@ -189,60 +184,52 @@ export function HistoryPage() {
         <p class="lede">{t('history.lede')}</p>
       </section>
 
-      <section class="panel" aria-label={t('history.controls')}>
-        <div class="controls">
-          <div class="field field--inline">
-            <label for="history-add">{t('history.add')}</label>
-            <div class="field__row">
-              <select
-                id="history-add"
-                value={candidate()}
-                disabled={codes().length >= MAX_CODES}
-                onChange={(event) => setCandidate(event.currentTarget.value)}
-              >
-                <For each={addable()}>
-                  {(code) => (
-                    <option value={code}>
-                      {code} {currencyName(lang, code)}
-                    </option>
-                  )}
-                </For>
-              </select>
-              <button
-                type="button"
-                class="button"
-                disabled={codes().length >= MAX_CODES || !candidate()}
-                onClick={addCode}
-              >
-                {t('history.addButton')}
-              </button>
-            </div>
-            <p class="field__hint">{t('history.max', { count: MAX_CODES })}</p>
-          </div>
+      <section class="tool-bar" aria-label={t('history.controls')}>
+        <div class="tool-bar__row">
+          <ul class="chips" aria-label={t('history.selected')}>
+            <For each={codes()}>
+              {(code) => (
+                <li class="chip">
+                  <span>
+                    {code} <span class="code-name">{currencyName(lang, code)}</span>
+                  </span>
+                  <Show when={codes().length > 1}>
+                    <button
+                      type="button"
+                      class="chip__remove"
+                      aria-label={t('history.remove', { code })}
+                      title={t('history.remove', { code })}
+                      onClick={() => removeCode(code)}
+                    >
+                      <CloseIcon size={14} />
+                    </button>
+                  </Show>
+                </li>
+              )}
+            </For>
+          </ul>
+          <Show
+            when={codes().length < MAX_CODES}
+            fallback={<p class="field__hint">{t('history.max', { count: MAX_CODES })}</p>}
+          >
+            <Picker
+              id="history-add"
+              label={t('history.add')}
+              placeholder={t('picker.search')}
+              groups={currencyGroups(addable())}
+              value=""
+              onPick={addCode}
+            >
+              <span class="picker__action">
+                <PlusIcon size={16} />
+                {t('history.add')}
+              </span>
+            </Picker>
+          </Show>
         </div>
-        <ul class="chips" aria-label={t('history.selected')}>
-          <For each={codes()}>
-            {(code) => (
-              <li class="chip">
-                <span>
-                  {code} <span class="code-name">{currencyName(lang, code)}</span>
-                </span>
-                <Show when={codes().length > 1}>
-                  <button
-                    type="button"
-                    class="chip__remove"
-                    aria-label={t('history.remove', { code })}
-                    onClick={() => removeCode(code)}
-                  >
-                    ×
-                  </button>
-                </Show>
-              </li>
-            )}
-          </For>
-        </ul>
         <div class="controls">
           <Segmented
+            class="segmented--range"
             legend={t('history.range')}
             options={(Object.keys(RANGE_DAYS) as RangeKey[]).map((key) => ({
               value: key,
@@ -279,7 +266,7 @@ export function HistoryPage() {
         >
           <Chart series={chartSeries()} label={chartLabel()} format={format} zoom height={400} />
           <div class="table-scroll" tabindex="0" role="region" aria-labelledby="summary-title">
-            <table class="data-table">
+            <table class="data-table data-table--stack">
               <caption id="summary-title">{t('history.summary')}</caption>
               <thead>
                 <tr>
@@ -321,22 +308,22 @@ export function HistoryPage() {
                           {scale > 1 ? `${formatNumber(lang, scale, 0)} ` : ''}
                           {code}
                         </th>
-                        <td class="num">
+                        <td class="num" data-label={t('history.col.start')}>
                           {formatRate(lang, first.value * scale)}
                           <span class="cell-date">{formatDate(lang, first.date, 'short')}</span>
                         </td>
-                        <td class="num">
+                        <td class="num" data-label={t('history.col.end')}>
                           {formatRate(lang, last.value * scale)}
                           <span class="cell-date">{formatDate(lang, last.date, 'short')}</span>
                         </td>
-                        <td class="num">
+                        <td class="num" data-label={t('history.col.change')}>
                           <Change percent={((last.value - first.value) / first.value) * 100} />
                         </td>
-                        <td class="num">
+                        <td class="num" data-label={t('history.col.low')}>
                           {formatRate(lang, low.value * scale)}
                           <span class="cell-date">{formatDate(lang, low.date, 'short')}</span>
                         </td>
-                        <td class="num">
+                        <td class="num" data-label={t('history.col.high')}>
                           {formatRate(lang, high.value * scale)}
                           <span class="cell-date">{formatDate(lang, high.date, 'short')}</span>
                         </td>

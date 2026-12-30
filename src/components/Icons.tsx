@@ -216,3 +216,37 @@ export function DownloadIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10ZM10.8 10.8 14 14" />
+    </Svg>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m3 8.5 3.5 3.5L13 4.5" />
+    </Svg>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 7.5V11M8 5v.01" />
+    </Svg>
+  );
+}
+
+export function SortIcon(props: IconProps & { direction: 'asc' | 'desc' | 'none' }) {
+  return (
+    <Svg {...props}>
+      <path d="M5 6.5 8 3.5l3 3" opacity={props.direction === 'desc' ? 0.25 : 1} />
+      <path d="M5 9.5l3 3 3-3" opacity={props.direction === 'asc' ? 0.25 : 1} />
+    </Svg>
+  );
+}

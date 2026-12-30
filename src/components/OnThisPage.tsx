@@ -1,5 +1,5 @@
 /**
- * The "On this page" list beside every inner page. It reads the h2 headings
+ * The "On this page" list beside the pages with many sections. It reads the h2 headings
  * of the page (giving any without an id one), follows them as the reader
  * scrolls (IntersectionObserver) and marks the current one with
  * aria-current="location". The address hash follows the current section.
@@ -9,7 +9,7 @@
 import { For, Show, createSignal, onCleanup, onMount } from 'solid-js';
 import { route, t } from '../app-state.ts';
 
-const RESERVE = new Set(['currency', 'gold', 'history']);
+const RESERVE = new Set(['currency']);
 
 interface Section {
   id: string;
@@ -29,7 +29,7 @@ function slug(text: string): string {
 }
 
 function headings(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('.with-sidebar__main h2')].filter(
+  return [...document.querySelectorAll<HTMLElement>('.page h2')].filter(
     (heading) => !heading.classList.contains('visually-hidden') && heading.textContent?.trim(),
   );
 }
@@ -117,7 +117,7 @@ export function OnThisPage() {
     sync();
     query.addEventListener('change', sync);
     follow();
-    const main = document.querySelector('.with-sidebar__main');
+    const main = document.querySelector('.page');
     if (main) {
       mutations = new MutationObserver(schedule);
       mutations.observe(main, { childList: true, subtree: true });

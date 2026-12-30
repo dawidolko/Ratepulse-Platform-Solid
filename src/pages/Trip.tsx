@@ -3,15 +3,18 @@
  * rate and at the rate of an earlier day, or the reverse (a price abroad in
  * the reader's currency). With the złoty as home currency, the NBP selling
  * rate from table C is shown as well, as a closer hint of what a bank asks.
+ * The form comes first and is short, so on a phone the result is in view while
+ * the amount is typed; the day to compare with sits with the result.
  */
 
-import { For, Show, createMemo, createResource, createSignal } from 'solid-js';
+import { Show, createMemo, createResource, createSignal } from 'solid-js';
 import { base as home, chooseBase, lang, t } from '../app-state.ts';
 import { CurrencySelect } from '../components/CurrencySelect.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { SourceNote } from '../components/SourceNote.tsx';
+import { Picker } from '../components/ui/Picker.tsx';
 import { NBP_BASE, baseOptions } from '../lib/board.ts';
-import { DESTINATIONS, countryName, currencyName } from '../lib/currencies.ts';
+import { DESTINATIONS, countryName, currencyName, currencyOption } from '../lib/currencies.ts';
 import { loadEcbRecent, loadNbpBidAsk, loadNbpRecent } from '../lib/data.ts';
 import { formatDate, formatMoney, formatNumber, formatPercent } from '../lib/format.ts';
 import { shiftDate, valueOn } from '../lib/stats.ts';
@@ -54,7 +57,34 @@ export function TripPage() {
     async (key) => (await loadSeries(key.base, [key.code]))[key.code] ?? [],
   );
 
+  const groups = createMemo(() => [
+    {
+      label: t('trip.countries'),
+      options: destinations().map((item) => ({
+        value: `country:${item.key}`,
+        label: countryName(lang, item.key),
+        note: item.currency,
+        terms: [currencyName(lang, item.currency)],
+      })),
+    },
+    {
+      label: t('trip.currencies'),
+      options: currencies().map((code) => ({
+        ...currencyOption(lang, code),
+        value: `currency:${code}`,
+        terms: [],
+      })),
+    },
+  ]);
+  const chosen = () => {
+    const key = choice().startsWith('country:') ? choice().slice(8) : null;
+    return key
+      ? `${countryName(lang, key)} (${destination()})`
+      : `${destination()} ${currencyName(lang, destination())}`;
+  };
+
   const amount = () => parseAmount(rawAmount());
+  const invalid = () => !(amount() > 0);
   const fromCode = () => (mode() === 'budget' ? home() : destination());
   const toCode = () => (mode() === 'budget' ? destination() : home());
   const prices = createMemo(() => {
@@ -131,45 +161,24 @@ export function TripPage() {
             value={mode()}
             onChange={setMode}
           />
-          <CurrencySelect
-            id="trip-home"
-            label={t('trip.home')}
-            codes={baseOptions(ecb()?.data ?? null)}
-            value={home()}
-            onChange={chooseBase}
-          />
-          <div class="field">
-            <label for="trip-destination">{t('trip.destination')}</label>
-            <select
+          <div class="field trip__wide">
+            <span class="field__label" id="trip-destination-label">
+              {t('trip.destination')}
+            </span>
+            <Picker
               id="trip-destination"
+              label={t('trip.destination')}
+              labelledBy="trip-destination-label"
+              placeholder={t('trip.search')}
+              groups={groups()}
               value={choice()}
-              onChange={(event) => setChoice(event.currentTarget.value)}
+              onPick={setChoice}
             >
-              <optgroup label={t('trip.countries')}>
-                <For each={destinations()}>
-                  {(item) => (
-                    <option
-                      value={`country:${item.key}`}
-                      selected={choice() === `country:${item.key}`}
-                    >
-                      {countryName(lang, item.key)} ({item.currency})
-                    </option>
-                  )}
-                </For>
-              </optgroup>
-              <optgroup label={t('trip.currencies')}>
-                <For each={currencies()}>
-                  {(code) => (
-                    <option value={`currency:${code}`} selected={choice() === `currency:${code}`}>
-                      {code} {currencyName(lang, code)}
-                    </option>
-                  )}
-                </For>
-              </optgroup>
-            </select>
+              <span class="picker__value">{chosen()}</span>
+            </Picker>
           </div>
           <div class="field">
-            <label for="trip-amount">
+            <label class="field__label" for="trip-amount">
               {t(mode() === 'budget' ? 'trip.amount.budget' : 'trip.amount.cost', {
                 code: fromCode(),
               })}
@@ -178,29 +187,26 @@ export function TripPage() {
               id="trip-amount"
               type="text"
               inputmode="decimal"
+              enterkeyhint="done"
               autocomplete="off"
               value={rawAmount()}
-              aria-invalid={Number.isNaN(amount()) || amount() <= 0}
-              aria-describedby="trip-amount-hint"
+              aria-invalid={invalid()}
+              aria-describedby={invalid() ? 'trip-amount-hint' : undefined}
               onInput={(event) => setRawAmount(event.currentTarget.value)}
             />
-            <p class="field__hint" id="trip-amount-hint">
-              <Show when={Number.isNaN(amount()) || amount() <= 0} fallback={t('trip.amountHint')}>
-                <span class="error">{t('trip.amountError')}</span>
-              </Show>
-            </p>
           </div>
-          <Segmented
-            legend={t('trip.compare')}
-            options={[
-              { value: 30, label: t('trip.back.30') },
-              { value: 182, label: t('trip.back.182') },
-              { value: 365, label: t('trip.back.365') },
-              { value: 730, label: t('trip.back.730') },
-            ]}
-            value={back()}
-            onChange={setBack}
+          <CurrencySelect
+            id="trip-home"
+            label={t('trip.home')}
+            codes={baseOptions(ecb()?.data ?? null)}
+            value={home()}
+            onChange={chooseBase}
           />
+          <p class="field__hint trip__wide" id="trip-amount-hint" role="status">
+            <Show when={invalid()}>
+              <span class="error">{t('trip.amountError')}</span>
+            </Show>
+          </p>
         </form>
 
         <section class="panel trip__result" aria-labelledby="trip-result-title">
@@ -219,7 +225,7 @@ export function TripPage() {
               {(current) => (
                 <>
                   <dl class="trip__figures">
-                    <div>
+                    <div class="trip__wide">
                       <dt>
                         {t('trip.now', { date: formatDate(lang, current().prices.now.date) })}
                       </dt>
@@ -267,6 +273,18 @@ export function TripPage() {
               )}
             </Show>
           </output>
+          <Segmented
+            class="trip__compare"
+            legend={t('trip.compare')}
+            options={[
+              { value: 30, label: t('trip.back.30') },
+              { value: 182, label: t('trip.back.182') },
+              { value: 365, label: t('trip.back.365') },
+              { value: 730, label: t('trip.back.730') },
+            ]}
+            value={back()}
+            onChange={setBack}
+          />
           <SourceNote
             source={home() === NBP_BASE ? t('source.nbp') : t('source.ecb')}
             reference={home() === NBP_BASE ? t('source.tableAHistory') : undefined}
