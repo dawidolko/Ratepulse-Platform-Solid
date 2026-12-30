@@ -3,11 +3,27 @@
  *
  * Names come from the browser's own Intl.DisplayNames in the page language,
  * so no list of names has to be maintained; the source's own name is the
- * fallback. Destinations map a country to the currency a traveller needs.
+ * fallback. Destinations map a country to the currency a traveller needs, and
+ * give the pickers their extra search words: "Norwegia" finds the krone.
  */
 
 import { localeFor } from '../i18n.ts';
 import type { Lang } from '../routes.ts';
+import type { PickerOption } from './search.ts';
+
+export const MAIN_CODES = [
+  'EUR',
+  'USD',
+  'CHF',
+  'GBP',
+  'PLN',
+  'CZK',
+  'NOK',
+  'SEK',
+  'DKK',
+  'HUF',
+  'JPY',
+];
 
 const displayNames = new Map<Lang, Intl.DisplayNames | null>();
 
@@ -66,4 +82,27 @@ export function countryName(lang: Lang, region: string): string {
     }
   }
   return regionNames.get(lang)?.of(region) ?? region;
+}
+
+export interface OptionGroup {
+  label: string;
+  options: PickerOption[];
+}
+
+export function currencyOption(lang: Lang, code: string, fallback = ''): PickerOption {
+  return {
+    value: code,
+    label: code,
+    note: currencyName(lang, code, fallback),
+    terms: DESTINATIONS.filter((item) => item.currency === code).map((item) =>
+      countryName(lang, item.key),
+    ),
+  };
+}
+
+export function mainFirst(codes: string[]): { main: string[]; other: string[] } {
+  return {
+    main: MAIN_CODES.filter((code) => codes.includes(code)),
+    other: codes.filter((code) => !MAIN_CODES.includes(code)).sort(),
+  };
 }
