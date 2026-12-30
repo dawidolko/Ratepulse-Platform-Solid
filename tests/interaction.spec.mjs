@@ -1,13 +1,14 @@
 /**
  * Interaction tests on the built site with the snapshot data: the rate
- * board and its base switch, the search, the history chart controls, the
- * trip calculator, the rate watch round trip, the mobile menu, the currency
- * page, the support links, the header support menu and the hidden install
- * button.
+ * board with its short view, sorting, search and base switch, the searchable
+ * currency picker with the keyboard, the tabs, the questions, the term
+ * explanations, the history chart controls, the trip calculator, the rate
+ * watch round trip, the mobile menu, the currency page, the support links, the
+ * header support menu and the hidden install button.
  */
 
 import { chromium } from 'playwright';
-import { BASE, check, newContext } from './helpers.mjs';
+import { BASE, check, newContext, pick } from './helpers.mjs';
 
 const failures = [];
 const browser = await chromium.launch();
@@ -18,7 +19,11 @@ page.on('pageerror', (error) => errors.push(error.message));
 
 await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 const rows = page.locator('table.rates tbody tr');
+const base = page.locator('#header-base');
+check((await rows.count()) === 12, 'the board starts with the twelve main currencies', failures);
+await page.getByRole('button', { name: /^Pokaż wszystkie waluty/ }).click();
 check((await rows.count()) >= 30, 'the board lists every table A currency', failures);
+check(page.url().includes('board=all'), 'the full board is kept in the address', failures);
 check(
   (await rows.first().locator('th').innerText()).includes('EUR'),
   'the euro comes first for the złoty base',
@@ -35,7 +40,112 @@ await page.getByLabel('Znajdź walutę').fill('frank');
 check((await rows.count()) === 1, 'searching by name narrows the board', failures);
 await page.getByLabel('Znajdź walutę').fill('');
 
-await page.getByLabel('Twoja waluta').selectOption('EUR');
+const changeHeader = page.locator('table.rates thead th').nth(2);
+const hasFocus = (locator) =>
+  locator
+    .and(page.locator(':focus'))
+    .waitFor({ timeout: 2000 })
+    .then(
+      () => true,
+      () => false,
+    );
+const firstCode = () => rows.first().locator('.code').innerText();
+await changeHeader.getByRole('button').first().click();
+const changes = (await rows.locator('td:nth-child(3)').allInnerTexts()).map((text) =>
+  Number.parseFloat(
+    text
+      .replace('−', '-')
+      .replace(',', '.')
+      .replace(/[^\d.-]/g, ''),
+  ),
+);
+check(
+  (await changeHeader.getAttribute('aria-sort')) === 'descending' &&
+    changes.every((value, index) => index === 0 || value <= changes[index - 1]),
+  'sorting by change puts the biggest rise first and says so',
+  failures,
+);
+check(page.url().includes('sort=change-desc'), 'the order is kept in the address', failures);
+await changeHeader.getByRole('button').first().click();
+check(
+  (await changeHeader.getAttribute('aria-sort')) === 'ascending',
+  'a second press turns the order round',
+  failures,
+);
+await changeHeader.getByRole('button').first().click();
+check(
+  (await firstCode()).includes('EUR') && !page.url().includes('sort='),
+  'a third press returns to the main currencies',
+  failures,
+);
+
+await base.focus();
+await page.keyboard.press('Enter');
+const search = page.locator('.picker__input');
+check(
+  await hasFocus(search),
+  'opening the currency picker puts the cursor in its search',
+  failures,
+);
+await page.keyboard.type('norweg');
+check(
+  (await page.locator('.picker__item').allInnerTexts()).join().includes('NOK'),
+  'a country name finds its currency',
+  failures,
+);
+await search.fill('zloty');
+check(
+  (await page.locator('.picker__item').first().innerText()).includes('PLN'),
+  'a name typed without accents is found',
+  failures,
+);
+await search.fill('qqq');
+check(
+  await page.locator('.picker__empty').isVisible(),
+  'a search without a match explains what to type',
+  failures,
+);
+await page.keyboard.press('Escape');
+await page.locator('.picker-popup').waitFor({ state: 'detached' });
+check(await hasFocus(base), 'Escape closes the picker and returns focus to its button', failures);
+
+const allTab = page.getByRole('tab', { name: 'Wszystkie waluty' });
+await page.getByRole('tab').first().focus();
+await page.keyboard.press('ArrowRight');
+check(
+  (await allTab.getAttribute('aria-selected')) === 'true' &&
+    (await page.getByRole('tabpanel').locator('a').count()) > 10,
+  'the arrow keys switch the tabs of the movers',
+  failures,
+);
+
+const question = page.locator('.questions__item button').first();
+const answers = page.locator('.questions__item');
+check(
+  (await answers.first().locator('p').count()) === 1 &&
+    !(await answers.first().locator('p').isVisible()),
+  'a closed answer is in the page but not shown',
+  failures,
+);
+await question.click();
+check(
+  (await question.getAttribute('aria-expanded')) === 'true' &&
+    (await answers.first().locator('p').isVisible()),
+  'a question opens its answer',
+  failures,
+);
+
+const help = page.locator('#board .help').first();
+await help.click();
+check(
+  await hasFocus(page.locator('.help-popup')),
+  'a term is explained on request and the focus moves to the explanation',
+  failures,
+);
+await page.keyboard.press('Escape');
+check(await hasFocus(help), 'closing the explanation returns focus', failures);
+
+await pick(page, base, 'EUR');
 await page.waitForTimeout(200);
 check(
   (await page.locator('h2#board-title').innerText()).includes('EUR'),
@@ -53,13 +163,12 @@ check(
   'the window switch changes the context column',
   failures,
 );
-await page.getByLabel('Twoja waluta').selectOption('PLN');
+await pick(page, base, 'PLN');
 
 await page.goto(`${BASE}/history/?base=PLN&c=EUR&range=1y`, { waitUntil: 'networkidle' });
 await page.waitForSelector('.chart canvas', { timeout: 10000 });
 check(true, 'the history chart draws', failures);
-await page.getByLabel('Dodaj walutę').selectOption('USD');
-await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
+await pick(page, page.locator('#history-add'), 'dolar amer');
 await page.waitForFunction(() => location.search.includes('USD'));
 check(
   (await page.locator('ul.chips li').count()) === 2,
@@ -74,7 +183,7 @@ const start = await page.locator('table.data-table tbody td').first().innerText(
 check(start.includes('2002'), 'the full range starts at the first NBP fixing in 2002', failures);
 
 await page.goto(`${BASE}/trip/`, { waitUntil: 'networkidle' });
-await page.getByLabel('Twoja waluta').selectOption('PLN');
+await pick(page, base, 'PLN');
 await page.getByLabel('Budżet w PLN').fill('5000');
 await page.waitForSelector('.trip__big');
 const result = await page.locator('.trip__big').innerText();
@@ -92,7 +201,7 @@ check(
 );
 
 await page.goto(`${BASE}/watch/`, { waitUntil: 'networkidle' });
-await page.getByLabel('Obserwowana waluta').selectOption('EUR');
+await pick(page, page.getByRole('button', { name: /^Obserwowana waluta/ }), 'euro');
 await page.getByRole('radio', { name: 'na poziomie lub poniżej', exact: true }).check();
 await page.getByLabel(/^Poziom/).fill('100');
 await page.getByRole('button', { name: 'Dodaj obserwację' }).click();

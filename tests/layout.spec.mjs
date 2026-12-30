@@ -77,8 +77,13 @@ const phoneContext = await newContext(browser, { viewport: { width: 390, height:
 const phone = await phoneContext.newPage();
 await phone.goto(`${BASE}/history/`, { waitUntil: 'networkidle' });
 await phone.locator('#menu-button').click();
+const settles = (page, test) =>
+  page.waitForFunction(test, null, { timeout: 2000 }).then(
+    () => true,
+    () => false,
+  );
 check(
-  await phone.evaluate(() =>
+  await settles(phone, () =>
     document.getElementById('site-drawer')?.contains(document.activeElement),
   ),
   'focus moves into the drawer',
@@ -96,7 +101,7 @@ check(
 );
 await phone.keyboard.press('Escape');
 check(
-  await phone.evaluate(() => document.activeElement?.id === 'menu-button'),
+  await settles(phone, () => document.activeElement?.id === 'menu-button'),
   'Escape closes the drawer and returns focus to the menu button',
   failures,
 );
