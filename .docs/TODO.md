@@ -36,6 +36,9 @@ Version 1.0.0-rc.1 adds the photo hero, home sections, section lists, pagination
 - [x] **SEO.** Meta tags, hreflang, sharing image, JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`; the SEO checker passed on five live pages.
 - [x] **Performance.** Lighthouse on the live site, see the release notes. The ECharts chunk is about 550 kB (185 kB gzipped) and loads only where a chart is drawn.
 - [x] **Design.** Light and dark reviewed on screenshots, desktop and phone.
+- [x] **Controls (1.1.0).** Currency search, sortable board, tabs, accordion, explanations and the drawer on Kobalte 0.13.
+- [ ] **Bundle size.** The controls of 1.1.0 added about 48 kB gzipped to the main script. Load each page in its own chunk so the home page does not carry the others.
+- [ ] **Kobalte 2.** It needs Solid 2; move both together when the ESLint plugin and the Vite plugin support it.
 
 ### 3. Support
 

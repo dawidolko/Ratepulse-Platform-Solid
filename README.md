@@ -25,6 +25,7 @@
 - **History** from 2002 (NBP) and 1999 (ECB): up to four currencies, as a rate or as a change in percent, kept in the address so a chart can be shared
 - **Gold** in PLN and EUR per gram and per troy ounce, since 2013
 - **Trip calculator**: a budget or a price abroad at today's rate and at the rate of a month, half a year, a year or two years ago
+- **Find it fast**: every currency choice is a search by code, name or country, without accents, and the rate board sorts by code, change or place in the range
 - **Rate watch**: levels you set are highlighted when a rate crosses them; they stay in your browser
 - **Data you can check**: every screen names its source and fixing date and says whether it was confirmed with the source during your visit
 
@@ -53,20 +54,21 @@
 
 ## Design
 
-A trading terminal made friendly: a faint grid like oscilloscope glass in the dark theme and chart paper in the light one, a hero over a photo of a Warsaw exchange office board with live tiles and sparklines, and big numbers set in [Recursive](https://www.recursive.design/), self-hosted. Rises and falls always carry an arrow and a sign as well as a colour. Inner pages share one frame: an "On this page" list that follows the reader, paginated tables whose page is kept in the address, visible zoom, reset and fullscreen buttons on every chart, and a next-steps strip. Motion is short and uses only transform and opacity; it is off with reduced motion.
+A trading terminal made friendly: a faint grid like oscilloscope glass in the dark theme and chart paper in the light one, a hero over a photo of a Warsaw exchange office board with live tiles and sparklines, and big numbers set in [Recursive](https://www.recursive.design/), self-hosted. Rises and falls always carry an arrow and a sign as well as a colour. Pages with many sections have an "On this page" list that follows the reader; all share paginated tables whose page is kept in the address, visible zoom, reset and fullscreen buttons on every chart, and a next-steps strip. Motion is short and uses only transform and opacity; it is off with reduced motion.
 
 Photos are public domain or CC0 and are credited in `public/credits.json` and on the data page. URLs are English in both languages (`/history/`, `/en/history/`); the old Polish paths (`/historia/`, `/waluta/eur/` and so on) redirect through generated static pages.
 
 ## Technology Stack
 
-| Area      | Choice                                                        |
-| --------- | ------------------------------------------------------------- |
-| Framework | SolidJS with Vite, TypeScript                                 |
-| Charts    | Apache ECharts, loaded only where a chart is drawn            |
-| Pages     | A prerender script writes one HTML file per page and language |
-| Data jobs | Node 24 scripts, run by scheduled GitHub Actions              |
-| Quality   | ESLint, Prettier, Vitest, Playwright, axe                     |
-| Hosting   | GitHub Pages                                                  |
+| Area      | Choice                                                         |
+| --------- | -------------------------------------------------------------- |
+| Framework | SolidJS with Vite, TypeScript                                  |
+| Controls  | [Kobalte](https://kobalte.dev/) (MIT), unstyled and accessible |
+| Charts    | Apache ECharts, loaded only where a chart is drawn             |
+| Pages     | A prerender script writes one HTML file per page and language  |
+| Data jobs | Node 24 scripts, run by scheduled GitHub Actions               |
+| Quality   | ESLint, Prettier, Vitest, Playwright, axe                      |
+| Hosting   | GitHub Pages                                                   |
 
 ## Getting Started
 
@@ -108,13 +110,13 @@ The target is WCAG 2.2 level AA in both themes: landmarks, one `h1` per page, a 
 
 ## Testing
 
-| Suite                        | What it covers                                                                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tests/unit/`                | Rate statistics, conversions, routes, language files and the job parsers                                                                               |
-| `tests/theme.spec.mjs`       | System preference, the toggle, and the choice across pages and languages                                                                               |
-| `tests/interaction.spec.mjs` | The board, history controls, trip calculator, rate watch, phone menu and reflow                                                                        |
-| `tests/layout.spec.mjs`      | No overflow at six widths in both themes, the drawer menu, section list, pagination in the address, old-path redirects and a crawl with hreflang pairs |
-| `tests/a11y.spec.mjs`        | axe (WCAG A and AA) on 19 pages in both themes, and three pages at 360 px                                                                              |
+| Suite                        | What it covers                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tests/unit/`                | Rate statistics, conversions, currency search, board order, routes, language files and the job parsers                                                       |
+| `tests/theme.spec.mjs`       | System preference, the toggle, and the choice across pages and languages                                                                                     |
+| `tests/interaction.spec.mjs` | The board with sorting, the currency search by keyboard, tabs, questions, explanations, history controls, trip calculator, rate watch, phone menu and reflow |
+| `tests/layout.spec.mjs`      | No overflow at six widths in both themes, the drawer menu, section list, pagination in the address, old-path redirects and a crawl with hreflang pairs       |
+| `tests/a11y.spec.mjs`        | axe (WCAG A and AA) on 19 pages in both themes, three pages at 360 px, and every kind of popup while it is open                                              |
 
 The browser suites block the live API calls, so they run on the committed snapshot. The deploy workflow runs all of them before publishing.
 

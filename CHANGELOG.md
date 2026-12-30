@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (2026-12-30)
+
+Controls that are easier to use, on the accessible components of Kobalte. The look, the colours and the content stay.
+
+- Choosing a currency is a search: type a code, a name or a country ("eur", "zloty", "Norwegia"; accents and case do not matter), the best match comes first and Enter takes it. It works in the header, on the trip calculator, in the rate watch and on the history page, where picking a currency adds it at once.
+- The rate board starts with twelve rows, the main currencies first, and opens to all of them with one button. Its columns sort by code, change and place in the range; on a phone the same orders are in a list. The order and the full board are kept in the address, and a watched currency that crossed its level is always shown.
+- The movers and the slider with all currencies share one section with two tabs. The questions are an accordion; their answers are also in the page without JavaScript, and the browser's search opens the right one.
+- Short explanations of the range, the mid rate, the spread and the troy ounce open beside the term.
+- The currency page has a chart range of 30 days, 90 days or a year, and says "1 EUR = 4.4313 PLN" in one line.
+- The trip calculator asks in the order of the trip, with the amount and the paying currency side by side; the period to compare with stands next to the result, which is no longer green (green means a rise).
+- A calmer layout: no side stripes, no small labels above headings, steps, audience and next steps without boxes, no section fading in on scroll. "On this page" is kept only on the pages with many sections. The home page is about a third shorter.
+- Phones: the summary, watch, gold and data status tables stack instead of scrolling sideways, targets are at least 44 px, and the chart buttons show only their icons.
+- The zoom slider of the charts uses the colours of the theme, and the gold range shows two decimals like the price.
+
 ## 1.0.2 (2026-12-26)
 
 New pictures for shared links.

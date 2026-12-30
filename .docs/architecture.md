@@ -5,6 +5,7 @@ A static site: no server, no database, no accounts. A daily job extends the hist
 ## Stack
 
 - **Framework:** SolidJS with Vite, TypeScript
+- **Controls:** `@kobalte/core` 0.13 (MIT), headless and accessible components for Solid 1. Version 2 of Kobalte needs Solid 2, so the 0.13 line stays until the app moves; the version is pinned
 - **Charts:** Apache ECharts, in its own chunk, loaded where a chart is drawn
 - **Data jobs:** Node 24 scripts, scheduled GitHub Actions
 - **Hosting:** GitHub Pages
@@ -18,6 +19,22 @@ A static site: no server, no database, no accounts. A daily job extends the hist
 | `src/pages/`, `src/components/` | The screens. The site is a multi-page app: links are plain anchors.                                                                                                                                                   |
 | `scripts/build/prerender.ts`    | One HTML file per page and language with title, description, canonical, hreflang, Open Graph, JSON-LD and a `noscript` fallback with real rates; also `404.html`, `sitemap.xml`, `robots.txt` and the copy of `data/` |
 | `src/config.ts`                 | Site constants, including `PATRONITE_URL` (the link is hidden while it is empty)                                                                                                                                      |
+
+## Controls
+
+Every popup, tab, toggle and disclosure with its own keyboard behaviour is a Kobalte component dressed by `src/styles/app.css`. Kobalte positions popups with style attributes, which the policy allows (`style-src-attr`); no script or stylesheet comes from another origin.
+
+| Component                           | Kobalte part      | Used for                                                                                                                                         |
+| ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/components/ui/Picker.tsx`      | Popover, Combobox | Every currency and destination choice. The ranking is ours (`src/lib/search.ts`): exact code, start of code, start of name, later word, country. |
+| `src/components/ui/SelectField.tsx` | Select            | Short lists: rows per page, the order of the board on a phone                                                                                    |
+| `src/components/ui/HelpTip.tsx`     | Popover           | Explanations of a term, texts in `help.*`                                                                                                        |
+| `src/components/ui/Questions.tsx`   | Accordion         | Questions. Closed answers stay in the page as `hidden="until-found"`; the prerendered `noscript` fallback holds them too                         |
+| `src/components/Segmented.tsx`      | SegmentedControl  | Time ranges, units, modes                                                                                                                        |
+| `src/components/Layout.tsx`         | Dialog            | The drawer menu below 1000 px                                                                                                                    |
+| `src/components/Landing.tsx`        | Tabs              | Movers and all currencies                                                                                                                        |
+
+The board keeps its state in the address: `sort=code|change|position-asc|desc` and `board=all` (`src/lib/board-view.ts`, `src/lib/address.ts`). Without them it shows the main currencies first, twelve rows, plus any watched currency that crossed its level.
 
 ## Data flow
 
