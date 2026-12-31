@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Support has two choices, GitHub Sponsors and Buy Coffee. The empty place kept for a Patronite link is gone, together with its texts.
+
 ## 1.1.0 (2026-12-30)
 
 Controls that are easier to use, on the accessible components of Kobalte. The look, the colours and the content stay.

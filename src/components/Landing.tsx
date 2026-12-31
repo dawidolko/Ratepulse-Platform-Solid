@@ -9,7 +9,7 @@
 import { Tabs } from '@kobalte/core/tabs';
 import { For, Show, createMemo } from 'solid-js';
 import { lang, t } from '../app-state.ts';
-import { BUYCOFFEE_URL, FAQ_KEYS, PATRONITE_URL, SPONSORS_URL } from '../config.ts';
+import { BUYCOFFEE_URL, FAQ_KEYS, SPONSORS_URL } from '../config.ts';
 import type { Loaded, Meta } from '../lib/data.ts';
 import type { HistoryFile, WideSnapshot } from '../lib/board.ts';
 import { fileToSeries } from '../lib/board.ts';
@@ -519,12 +519,6 @@ export function SupportCard() {
               <CupIcon size={16} />
               Buy Coffee
             </a>
-            <Show when={PATRONITE_URL}>
-              <a class="button button--quiet" href={PATRONITE_URL} rel="noopener noreferrer">
-                <HeartIcon size={14} />
-                Patronite
-              </a>
-            </Show>
           </p>
         </div>
       </div>

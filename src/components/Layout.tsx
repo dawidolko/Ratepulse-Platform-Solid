@@ -14,7 +14,7 @@ import type { JSX } from 'solid-js';
 import { Dialog } from '@kobalte/core/dialog';
 import { For, Show, createMemo, createResource, createSignal, onCleanup, onMount } from 'solid-js';
 import { base, chooseBase, lang, route, t } from '../app-state.ts';
-import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL } from '../config.ts';
+import { AUTHOR_NAME, AUTHOR_URL, REPO_URL } from '../config.ts';
 import { baseOptions } from '../lib/board.ts';
 import { loadEcbRecent, loadMeta, loadNbpRecent } from '../lib/data.ts';
 import { formatDate } from '../lib/format.ts';
@@ -24,7 +24,6 @@ import type { Lang, PageId, StaticPage } from '../routes.ts';
 import {
   CloseIcon,
   DownloadIcon,
-  HeartIcon,
   LogoMark,
   MenuIcon,
   MoonIcon,
@@ -225,14 +224,6 @@ function Footer() {
           <h2 id="footer-project">{t('footer.project')}</h2>
           <p>{t('footer.supportText')}</p>
           <ul class="footer__links">
-            <Show when={PATRONITE_URL}>
-              <li>
-                <a class="support-link" href={PATRONITE_URL} rel="noopener noreferrer">
-                  <HeartIcon size={14} />
-                  <span>Patronite</span>
-                </a>
-              </li>
-            </Show>
             <li>
               <a href={REPO_URL} rel="noopener noreferrer">
                 {t('footer.code')}

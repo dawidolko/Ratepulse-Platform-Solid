@@ -6,7 +6,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 
 Version 1.1.0, live at https://ratepulse.dawidolko.pl. NBP and the ECB, both without a key. The data job runs on working days and starts a deploy after each change.
 
-Progress: 68% (15 of 22 tasks of this list are done, each counts as one).
+Progress: 73% (16 of 22 tasks of this list are done, each counts as one).
 
 ## Who can take what
 
@@ -15,7 +15,7 @@ Progress: 68% (15 of 22 tasks of this list are done, each counts as one).
 | An agent alone                   | 5          | Bundle size.<br>Kobalte 2.<br>Source terms. |
 | An agent, then a person reads it | 0          | nothing                                     |
 | Any person                       | 1          | Accessibility, by a person.                 |
-| The owner                        | 1          | Patronite.                                  |
+| The owner                        | 0          | nothing                                     |
 | The lawyer                       | 0          | nothing                                     |
 
 ## Rules
@@ -55,7 +55,7 @@ Progress: 68% (15 of 22 tasks of this list are done, each counts as one).
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and on the Support page, PL and EN.
-- [ ] **Patronite.** The owner gives the profile address, or decides that GitHub Sponsors and Buy Coffee are enough. Then set `PATRONITE_URL` in `src/config.ts` and add the `custom:` entry to `.github/FUNDING.yml`, or remove the constant. Who: person (the owner).
+- [x] **Patronite** (2026-12-31): the owner decided that GitHub Sponsors and Buy Coffee are enough; the empty address is gone from `src/config.ts`, with its texts and links.
 
 ### 4. Publication
 

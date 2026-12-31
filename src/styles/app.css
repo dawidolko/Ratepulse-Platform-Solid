@@ -1328,17 +1328,6 @@ input:hover {
   gap: 0.35rem;
 }
 
-.support-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 650;
-}
-
-.support-link svg {
-  color: var(--fall);
-}
-
 .footer__legal {
   display: flex;
   flex-wrap: wrap;
