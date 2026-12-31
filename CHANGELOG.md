@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-31)
+
+- On phones the support and accessibility buttons stand in the right corner, where lines of text end, instead of on the left, where every line begins. They slide away while the page is scrolled down and come back on scrolling up, at the top, at the end and on keyboard focus. The notice about a new version and the last row of the footer leave that corner free, and the footer is shorter. On wider screens nothing changes.
+
 ## 1.1.0 (2026-12-30)
 
 Controls that are easier to use, on the accessible components of Kobalte. The look, the colours and the content stay.

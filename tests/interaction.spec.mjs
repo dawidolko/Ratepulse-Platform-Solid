@@ -4,7 +4,8 @@
  * currency picker with the keyboard, the tabs, the questions, the term
  * explanations, the history chart controls, the trip calculator, the rate
  * watch round trip, the mobile menu, the currency page, the support links, the
- * header support menu and the hidden install button.
+ * header support menu, the hidden install button and the floating buttons on a
+ * phone.
  */
 
 import { chromium } from 'playwright';
@@ -319,6 +320,76 @@ for (const path of ['/', '/history/?base=PLN&c=EUR,USD&range=1y']) {
   check(spill <= 0, `no horizontal scrolling at 320 px on ${path}`, failures);
 }
 await mobile.close();
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const size = { width: 390, height: 800 };
+  const small = await newContext(browser, { viewport: size, reducedMotion });
+  const reader = await small.newPage();
+  await reader.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const boxes = () =>
+    reader.$$eval('.supb__toggle, .a11yp__toggle', (nodes) =>
+      nodes.map((node) => {
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        return { left, right, top, bottom };
+      }),
+    );
+  const scrollTo = async (top) => {
+    await reader.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await reader.waitForTimeout(400);
+  };
+  const shown = async () => (await boxes()).every((box) => box.top < size.height);
+  const start = await boxes();
+  check(
+    start.length === 2 && start.every((box) => box.left > 300 && box.right <= size.width),
+    `the floating buttons stand in the right corner of a phone (${reducedMotion})`,
+    failures,
+  );
+  await scrollTo(1200);
+  check(
+    (await boxes()).every((box) => box.top >= size.height),
+    'they leave the screen while the page is read',
+    failures,
+  );
+  await scrollTo(1000);
+  check(await shown(), 'they come back on the way up', failures);
+  await scrollTo(1600);
+  await reader.focus('.a11yp__toggle');
+  await reader.waitForTimeout(400);
+  check(await shown(), 'they come back for the keyboard', failures);
+  await reader.evaluate(() => document.activeElement.blur());
+  await scrollTo(1e6);
+  const covered = await reader.$$eval(
+    '.footer :is(p, a, button)',
+    (nodes, buttons) =>
+      nodes
+        .filter((node) => {
+          const box = node.getBoundingClientRect();
+          return buttons.some(
+            (button) =>
+              box.width > 0 &&
+              box.right > button.left &&
+              box.left < button.right &&
+              box.bottom > button.top &&
+              box.top < button.bottom,
+          );
+        })
+        .map((node) => node.textContent.trim().slice(0, 30)),
+    await boxes(),
+  );
+  check(
+    (await shown()) && covered.length === 0,
+    `they are back at the end of the page and cover nothing there ${covered.join(', ')}`,
+    failures,
+  );
+  await reader.setViewportSize({ width: 1280, height: 800 });
+  await reader.waitForTimeout(400);
+  check(
+    (await boxes()).every((box) => box.left === 16),
+    'on a computer they stand on the left',
+    failures,
+  );
+  await small.close();
+}
 
 check(errors.length === 0, `no script errors (${errors.join(' | ')})`, failures);
 
