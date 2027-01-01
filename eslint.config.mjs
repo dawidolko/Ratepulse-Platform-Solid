@@ -32,7 +32,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['public/pwa.js'],
+    files: ['public/pwa.js', 'public/float-tuck.js'],
     languageOptions: {
       sourceType: 'script',
       globals: globals.browser,

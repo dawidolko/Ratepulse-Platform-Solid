@@ -27,7 +27,8 @@
  * support section at the end of the drawer, the footer support block and install button, and the update
  * notice of public/pwa.js. They reuse the tool cells, the panel surface and the outlined footer button. The
  * floating support and accessibility buttons sit in the bottom-left corner, so the footer keeps room for them
- * up to 1360 px and the notice leaves that corner free. Below 1000 px the navigation folds into the drawer
+ * up to 1360 px and the notice leaves that corner free. On phones public/float-tuck.js puts them in the
+ * bottom-right corner, and the last row of the footer stands beside them. Below 1000 px the navigation folds into the drawer
  * (the five links and the toolbar no longer fit on one line there), and below 390 px the brand shows only its
  * mark, so the header bar never wraps.
  * @media (max-width: 34rem): On a phone the notice is two rows: the words with the close button, then the
@@ -2663,6 +2664,13 @@ html[data-pwa] .footer .footer-install {
 @media (max-width: 1360px) {
   .footer__legal {
     padding-bottom: 9rem;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .footer__legal {
+    padding-right: calc(var(--gutter) + 4rem);
+    padding-bottom: 1.5rem;
   }
 }
 

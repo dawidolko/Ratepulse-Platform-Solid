@@ -130,7 +130,7 @@ Ratepulse-Platform-Solid/
 ├── data/                  Snapshots written by the fetch jobs, committed
 ├── docs/                  README banner and screenshots
 ├── lang/                  pl.json and en.json, every visible string
-├── public/                Icons, manifests, service worker, llms.txt, the accessibility panel and support button
+├── public/                Icons, manifests, service worker, llms.txt, the accessibility panel, support button and float-tuck.js
 ├── scripts/build/         Prerender, sitemap and robots.txt
 ├── scripts/fetch/         One job per data source
 ├── src/                   The application
