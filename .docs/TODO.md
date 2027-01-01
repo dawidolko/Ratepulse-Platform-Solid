@@ -2,9 +2,21 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-02)
+## State (2026-12-31)
 
-Version 1.0.0-rc.1 adds the photo hero, home sections, section lists, pagination, chart controls, English URLs and a strict CSP. Version 0.9.0 was live at https://ratepulse.dawidolko.pl with HTTPS enforced. Both data sources are connected and keyless. `npm run check` passed locally, and the deploy and data workflows each had a green run.
+Version 1.1.0, live at https://ratepulse.dawidolko.pl. NBP and the ECB, both without a key. The data job runs on working days and starts a deploy after each change.
+
+Progress: 73% (16 of 22 tasks of this list are done, each counts as one).
+
+## Who can take what
+
+| Who                              | Open tasks | Start with                                  |
+| -------------------------------- | ---------- | ------------------------------------------- |
+| An agent alone                   | 5          | Bundle size.<br>Kobalte 2.<br>Source terms. |
+| An agent, then a person reads it | 0          | nothing                                     |
+| Any person                       | 1          | Accessibility, by a person.                 |
+| The owner                        | 0          | nothing                                     |
+| The lawyer                       | 0          | nothing                                     |
 
 ## Rules
 
@@ -32,18 +44,18 @@ Version 1.0.0-rc.1 adds the photo hero, home sections, section lists, pagination
 - [x] **Scripts.** `check:secrets`, `typecheck`, `lint`, `format:check`, `test`, `build`, `verify` and `check` pass.
 - [x] **Tests.** Unit tests, and Playwright tests of the main flows and both themes.
 - [x] **Accessibility, automated and scripted.** axe on 19 pages in both themes and at 360 px; keyboard focus visible and not covered, and no sideways scroll at 320 px, on eight pages.
-- [ ] **Accessibility, by a person.** A screen reader pass (VoiceOver or NVDA) and a 400% zoom walk-through; record the result on the accessibility page.
+- [ ] **Accessibility, by a person.** A screen reader pass (VoiceOver or NVDA) and a 400% zoom walk-through; record the result on the accessibility page. Who: person.
 - [x] **SEO.** Meta tags, hreflang, sharing image, JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`; the SEO checker passed on five live pages.
 - [x] **Performance.** Lighthouse on the live site, see the release notes. The ECharts chunk is about 550 kB (185 kB gzipped) and loads only where a chart is drawn.
 - [x] **Design.** Light and dark reviewed on screenshots, desktop and phone.
 - [x] **Controls (1.1.0).** Currency search, sortable board, tabs, accordion, explanations and the drawer on Kobalte 0.13.
-- [ ] **Bundle size.** The controls of 1.1.0 added about 48 kB gzipped to the main script. Load each page in its own chunk so the home page does not carry the others.
-- [ ] **Kobalte 2.** It needs Solid 2; move both together when the ESLint plugin and the Vite plugin support it.
+- [ ] **Bundle size.** The controls of 1.1.0 added about 48 kB gzipped to the main script. Load each page in its own chunk so the home page does not carry the others. Who: agent.
+- [ ] **Kobalte 2.** It needs Solid 2; move both together when the ESLint plugin and the Vite plugin support it. Who: agent.
 
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and on the Support page, PL and EN.
-- [ ] **Patronite.** The owner gives the address; set `PATRONITE_URL` in `src/config.ts`, then add the `custom:` entry to `.github/FUNDING.yml`.
+- [x] **Patronite** (2026-12-31): the owner decided that GitHub Sponsors and Buy Coffee are enough; the empty address is gone from `src/config.ts`, with its texts and links.
 
 ### 4. Publication
 
@@ -51,5 +63,10 @@ Version 1.0.0-rc.1 adds the photo hero, home sections, section lists, pagination
 - [x] **Go live.** Custom domain, HTTPS enforced, live pages checked in a headless browser.
 - [x] **README** with banner and screenshots, `.docs/` and `CHANGELOG.md`.
 - [x] **Release** v0.9.0.
-- [ ] **First scheduled data run.** Only a manual run has been seen. After a working day, check that the cron run committed new rates and started a deploy.
-- [ ] **Source terms.** Re-read the NBP and ECB terms and update [data sources](data-sources.md) before v1.0.0.
+- [x] **First scheduled data run.** Seen on 2026-12-30: the cron run at 21:29 UTC committed new rates (`deff4f0`) and started a deploy, which passed.
+- [ ] **Source terms.** Re-read the NBP and ECB terms and update [data sources](data-sources.md). Planned before v1.0.0; the last check is from 2026-12-01 and 1.1.0 is out. Who: agent.
+
+### Found on 2026-12-31
+
+- [ ] **Floating buttons on phones (1.1.1).** The branch `fix/float-buttons` (commit `c0621e0`, marked as work in progress) puts them in the right corner and slides them away; it has its test and no pull request. Run the gates, look at a phone width, merge. Who: agent.
+- [ ] **npm audit.** On 2026-12-31 it reports high or critical advisories in parse5, `babel-preset-solid` and `eslint-plugin-solid`. They belong to the build and test tools; `npm audit --omit=dev` is clean. Who: agent.

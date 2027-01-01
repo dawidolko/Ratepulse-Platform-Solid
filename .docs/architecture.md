@@ -18,7 +18,7 @@ A static site: no server, no database, no accounts. A daily job extends the hist
 | `src/lib/`                      | Pure logic (statistics, cross rates, gold units, trip, watches, formatting) and data loading                                                                                                                          |
 | `src/pages/`, `src/components/` | The screens. The site is a multi-page app: links are plain anchors.                                                                                                                                                   |
 | `scripts/build/prerender.ts`    | One HTML file per page and language with title, description, canonical, hreflang, Open Graph, JSON-LD and a `noscript` fallback with real rates; also `404.html`, `sitemap.xml`, `robots.txt` and the copy of `data/` |
-| `src/config.ts`                 | Site constants, including `PATRONITE_URL` (the link is hidden while it is empty)                                                                                                                                      |
+| `src/config.ts`                 | Site constants, including the addresses of GitHub Sponsors and Buy Coffee                                                                                                                                             |
 
 ## Controls
 

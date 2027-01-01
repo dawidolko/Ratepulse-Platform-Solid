@@ -279,11 +279,6 @@ check(
   'Escape closes the support menu and returns focus to it',
   failures,
 );
-check(
-  (await page.locator('a[href*="patronite"]').count()) === 0,
-  'Patronite is hidden while its address is not set',
-  failures,
-);
 
 const mobile = await newContext(browser, { viewport: { width: 360, height: 760 } });
 const phone = await mobile.newPage();

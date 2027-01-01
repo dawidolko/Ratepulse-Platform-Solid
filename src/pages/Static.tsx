@@ -6,7 +6,7 @@
 import { For, Show, createResource } from 'solid-js';
 import { lang, t } from '../app-state.ts';
 import { CupIcon, HeartIcon } from '../components/Icons.tsx';
-import { BUYCOFFEE_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config.ts';
+import { BUYCOFFEE_URL, REPO_URL, SPONSORS_URL } from '../config.ts';
 import { loadMeta } from '../lib/data.ts';
 import { formatDate } from '../lib/format.ts';
 import { PATHS } from '../routes.ts';
@@ -199,12 +199,6 @@ export function SupportPage() {
           <CupIcon size={18} />
           <span>{t('support.coffee')}</span>
         </a>
-        <Show when={PATRONITE_URL}>
-          <a class="button" href={PATRONITE_URL} rel="noopener noreferrer">
-            <HeartIcon size={16} />
-            <span>{t('support.patronite')}</span>
-          </a>
-        </Show>
       </div>
       <h2>{t('support.otherTitle')}</h2>
       <p>
